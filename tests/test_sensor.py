@@ -24,7 +24,7 @@ from custom_components.affalddk.const import (
     DEFAULT_ATTRIBUTION,
     TRANSLATIONS,
 )
-from homeassistant.const import ATTR_DATE, ATTR_NAME, ATTR_ENTITY_PICTURE
+from homeassistant.const import ATTR_DATE, ATTR_NAME, ATTR_ENTITY_PICTURE, UnitOfTime
 from custom_components.affalddk.pyaffalddk.api import GarbageCollection
 from custom_components.affalddk.pyaffalddk.data import PickupType
 from custom_components.affalddk.sensor import AffaldDKSensor, SENSOR_TYPES
@@ -90,18 +90,38 @@ def test_sensor_metadata():
 
 
 def test_unknown_without_pickup():
-    """No pickup data -> state is unknown, no unit, minimal attributes."""
+    """No pickup data -> state is unknown, minimal attributes."""
     sensor = _make_sensor({})
 
     assert sensor.event is None
     assert sensor.native_value == "unknown"
-    assert sensor.native_unit_of_measurement is None
     assert sensor.icon == "mdi:trash-can"
 
     attrs = sensor.extra_state_attributes
     assert ATTR_DATE not in attrs
     assert ATTR_DATE_LONG not in attrs
     assert ATTR_LAST_UPDATE in attrs
+
+
+def test_unit_is_constant_across_days():
+    """The unit must not depend on the number of days left (issue #486).
+
+    A group sensor without a device class only accepts a single unit across
+    its members, so the old "dag" for 1 day and "dage" otherwise made any
+    group over these sensors log "Units of measurement are not correct".
+    """
+    sensor = _make_sensor({}, description_key="restaffaldmadaffald")
+
+    assert sensor.device_class == "duration"
+    assert sensor.native_unit_of_measurement == "d"
+
+    # Same unit whether the pickup is tomorrow or in two days.
+    with freeze_time("2025-05-22"):
+        for pickup_date in (dt.date(2025, 5, 23), dt.date(2025, 5, 24)):
+            event = _pickup(pickup_date)
+            sensor = _make_sensor({"restaffaldmadaffald": event})
+            assert sensor.native_unit_of_measurement == "d"
+            assert sensor.native_unit_of_measurement == UnitOfTime.DAYS
 
 
 @freeze_time("2025-05-22")
@@ -112,7 +132,7 @@ def test_pickup_attributes_duration():
 
     assert sensor.event is event
     assert sensor.native_value == 2
-    assert sensor.native_unit_of_measurement == "dage"
+    assert sensor.native_unit_of_measurement == "d"
 
     attrs = sensor.extra_state_attributes
     assert attrs[ATTR_DATE] == dt.date(2025, 5, 24)
@@ -126,12 +146,12 @@ def test_pickup_attributes_duration():
 
 @freeze_time("2025-05-22")
 def test_english_unit_language():
-    """The english variant uses 'days' and 'In N days'."""
+    """The english variant keeps the localized wording in the duration attribute."""
     event = _pickup(dt.date(2025, 5, 23))
     sensor = _make_sensor({"restaffaldmadaffald": event}, unit_language="en")
 
     assert sensor.native_value == 1
-    assert sensor.native_unit_of_measurement == "day"
+    assert sensor.native_unit_of_measurement == "d"
     assert sensor.extra_state_attributes[ATTR_DURATION] == "Tomorrow"
 
 

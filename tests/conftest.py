@@ -54,10 +54,21 @@ if "homeassistant" not in sys.modules:
         """Fake SensorEntity base with entity_description."""
 
         entity_description = None
+        _attr_device_class = None
 
         @property
         def name(self):
             return getattr(self.entity_description, "name", None)
+
+        @property
+        def device_class(self):
+            """Like HA: the class attribute wins over the description."""
+            return self._attr_device_class
+
+        @property
+        def native_unit_of_measurement(self):
+            """Like HA: expose the class level unit attribute."""
+            return self._attr_native_unit_of_measurement
 
     class CoordinatorEntity:
         """Fake CoordinatorEntity base (no Home Assistant machinery)."""
@@ -105,6 +116,7 @@ if "homeassistant" not in sys.modules:
     sensor_mod = types.ModuleType("homeassistant.components.sensor")
     sensor_mod.SensorEntity = SensorEntity
     sensor_mod.SensorEntityDescription = SensorEntityDescription
+    sensor_mod.SensorDeviceClass = types.SimpleNamespace(DURATION="duration")
     components.sensor = sensor_mod
 
     calendar_mod = types.ModuleType("homeassistant.components.calendar")

@@ -1,5 +1,19 @@
 # Changelog for Affaldshåndtering DK Home Assistant Integration
 
+## Version 3.6.5
+
+**Date**: `2026-12-07`
+
+### Fixed
+* Fixed "Units of measurement are not correct" for group sensors over the pickup sensors: the unit no longer switches between `dag`/`dage` (`day`/`days` in English), which no device class accepts. The sensors now use `device_class: duration` with the standard `d` unit, so a group sensor works; the localized wording is still in the `duration` attribute ([#486](https://github.com/briis/affalddk/issues/486))
+
+
+---------------------------
+
+<details>
+  <summary><b>PREVIOUS CHANGES</b></summary>
+
+
 ## Version 3.6.3
 
 **Date**: `2026-11-03`
