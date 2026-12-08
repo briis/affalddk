@@ -64,6 +64,8 @@ body:
         Find it in: Settings ⇒ Devices & services ⇒ Affaldshåndtering DK ⇒ click the device.
         The ID is shown on the device card as **ID: ...** (model ID).
 
+        If the issue is with setting up the integration (so there is no device yet), write **None** in this field.
+
         ![Where to find the municipality and ID](https://raw.githubusercontent.com/briis/affalddk/main/images/documentation/HA_find_ID.png)
   - type: markdown
     attributes:
