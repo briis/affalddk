@@ -61,6 +61,30 @@ body:
       label: What version of the integration are you using?
       description: >
         Can be found in: [Configuration ⇒ Integrations ⇒ Affaldshåndtering DK ⇒ Three Dots in Upper Right ⇒ About](/config/integrations).
+  - type: input
+    id: municipality
+    validations:
+      required: true
+    attributes:
+      label: Which municipality (kommune) is the address in?
+      placeholder: e.g. Aarhus
+      description: >
+        The municipality is shown on the device as **Kommune: ...**
+        (see the picture below). You do not need to give your street address.
+  - type: input
+    id: address_id
+    validations:
+      required: true
+    attributes:
+      label: What is the address ID of the device?
+      placeholder: e.g. 0a3f9c1e-... (not your street address)
+      description: |
+        The address ID lets us reproduce the issue without knowing your address.
+
+        Find it in: Settings ⇒ Devices & services ⇒ Affaldshåndtering DK ⇒ click the device.
+        The ID is shown on the device card as **ID: ...** (model ID).
+
+        ![Where to find the municipality and ID](https://raw.githubusercontent.com/briis/affalddk/main/images/documentation/HA_find_ID.png)
   - type: markdown
     attributes:
       value: |
