@@ -35,39 +35,43 @@ body:
 
         [![Open your Home Assistant instance and show the system information.](https://my.home-assistant.io/badges/system_health.svg)](https://my.home-assistant.io/redirect/system_health/)
   - type: input
-    attributes:
-      label: What was the last working version of Home Assistant Core?
-      placeholder: core-
-      description: >
-        If known, otherwise leave blank.
-  - type: dropdown
-    validations:
-      required: true
-    attributes:
-      label: What type of installation are you running?
-      description: >
-        Can be found in: [Settings ⇒ System ⇒ Repairs ⇒ Three Dots in Upper Right ⇒ System information](https://my.home-assistant.io/redirect/system_health/).
-
-        [![Open your Home Assistant instance and show the system information.](https://my.home-assistant.io/badges/system_health.svg)](https://my.home-assistant.io/redirect/system_health/)
-      options:
-        - Home Assistant OS
-        - Home Assistant Container
-        - Home Assistant Supervised
-        - Home Assistant Core
-  - type: input
     validations:
       required: true
     attributes:
       label: What version of the integration are you using?
       description: >
         Can be found in: [Configuration ⇒ Integrations ⇒ Affaldshåndtering DK ⇒ Three Dots in Upper Right ⇒ About](/config/integrations).
+  - type: input
+    id: municipality
+    validations:
+      required: true
+    attributes:
+      label: Which municipality (kommune) is the address in?
+      placeholder: e.g. Aarhus
+      description: >
+        The municipality is shown on the device as **Kommune: ...**
+        (see the picture below). You do not need to give your street address.
+  - type: input
+    id: address_id
+    validations:
+      required: true
+    attributes:
+      label: What is the address ID of the device?
+      placeholder: e.g. 0a3f9c1e-... (not your street address)
+      description: |
+        The address ID lets us reproduce the issue without knowing your address.
+
+        Find it in: Settings ⇒ Devices & services ⇒ Affaldshåndtering DK ⇒ click the device.
+        The ID is shown on the device card as **ID: ...** (model ID).
+
+        If the issue is with setting up the integration (so there is no device yet), write **None** in this field.
+
+        ![Where to find the municipality and ID](https://raw.githubusercontent.com/briis/affalddk/main/images/documentation/HA_find_ID.png)
   - type: markdown
     attributes:
       value: |
         # Details
   - type: textarea
-    validations:
-      required: true
     attributes:
       label: Diagnostics information
       placeholder: "drag-and-drop the diagnostics data file here (do not copy-and-paste the content)"
@@ -78,8 +82,6 @@ body:
         and <ins>drag-and-drop that file into the textbox below.</ins>**
 
         It generally allows pinpointing defects and thus resolving issues faster.
-
-        If you are unable to provide the diagnostics (ie. you cannot add the integration), please write **None** in this field.
   - type: textarea
     attributes:
       label: Anything in the logs that might be useful for us?
