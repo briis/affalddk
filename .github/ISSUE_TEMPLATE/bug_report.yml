@@ -70,8 +70,6 @@ body:
       value: |
         # Details
   - type: textarea
-    validations:
-      required: true
     attributes:
       label: Diagnostics information
       placeholder: "drag-and-drop the diagnostics data file here (do not copy-and-paste the content)"
@@ -82,8 +80,6 @@ body:
         and <ins>drag-and-drop that file into the textbox below.</ins>**
 
         It generally allows pinpointing defects and thus resolving issues faster.
-
-        If you are unable to provide the diagnostics (ie. you cannot add the integration), please write **None** in this field.
   - type: textarea
     attributes:
       label: Anything in the logs that might be useful for us?
