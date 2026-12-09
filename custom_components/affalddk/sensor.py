@@ -11,6 +11,7 @@ from types import MappingProxyType
 from typing import Any
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
 )
@@ -258,6 +259,11 @@ class AffaldDKSensor(CoordinatorEntity[DataUpdateCoordinator], SensorEntity):
     entity_description: AffaldDKSensorEntityDescription
     _attr_attribution = DEFAULT_ATTRIBUTION
     _attr_has_entity_name = True
+    # The unit must not vary: a group sensor without a device class only
+    # accepts one unit across its members (issue #486), which "dag"/"dage"
+    # and "day"/"days" never satisfied. The localized wording stays in the
+    # duration attribute.
+    _attr_device_class = SensorDeviceClass.DURATION
     _attr_native_unit_of_measurement = UnitOfTime.DAYS
 
     def __init__(
@@ -297,20 +303,6 @@ class AffaldDKSensor(CoordinatorEntity[DataUpdateCoordinator], SensorEntity):
         """Return current event or None."""
         if self._coordinator.data.pickup_events:
             return self._coordinator.data.pickup_events.get(self.entity_description.key)
-        return None
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Return unit of sensor."""
-
-        if self.event is not None:
-            current_time = now().date()
-            pickup_time: datetime.date = self.event.date
-            _pickup_days = (pickup_time - current_time).days
-            if pickup_time:
-                if _pickup_days == 1:
-                    return self._tr['daynames']["day"]
-            return self._tr['daynames']["days"]
         return None
 
     @property
