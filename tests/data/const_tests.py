@@ -62,6 +62,7 @@ SUPPORTED_ITEMS = {
     ],
     "juletrae": [
         "Juletræ",
+        "Afhentning af juletræ",
     ],
     "madaffald": [
         "Madaffald",
@@ -140,6 +141,7 @@ SUPPORTED_ITEMS = {
         "Plast/ Mad- og drikkekartoner",
         "Plast og MDK",
         "Genbrug - blåt låg",
+        "Plast/Drikkekarton",
     ],
     "plastmdkglasmetal": [
         "Plast og drikkekarton – Glas og metal",

@@ -900,5 +900,20 @@
     "elektronik": "Elektronik",
     "jern": "Metal",
     "next_pickup": "Madaffald | Papir"
+  },
+  "hoje_taastrup_490": {
+    "restaffaldmadaffald": "Tømning Mad/Rest",
+    "pap": "Tømning Pap",
+    "pappi": "Tømning Papir- Plast/Mad- og Drikkekartoner",
+    "juletrae": "Afhentning af juletræ",
+    "metalglas": "Tømning Metal/glas",
+    "next_pickup": "Rest & Madaffald"
+  },
+  "middelfart_490": {
+    "pappapir": "Papir/Pap",
+    "plastmadkarton": "Plast/Drikkekarton",
+    "restaffaldmadaffald": "Restaffald/Madaffald",
+    "metalglas": "Glas/Metal",
+    "next_pickup": "Pap & Papir | Plast & Madkarton"
   }
 }
