@@ -62,6 +62,7 @@ SUPPORTED_ITEMS = {
     ],
     "juletrae": [
         "Juletræ",
+        "Afhentning af juletræ",
     ],
     "madaffald": [
         "Madaffald",
@@ -140,6 +141,7 @@ SUPPORTED_ITEMS = {
         "Plast/ Mad- og drikkekartoner",
         "Plast og MDK",
         "Genbrug - blåt låg",
+        "Plast/Drikkekarton",
     ],
     "plastmdkglasmetal": [
         "Plast og drikkekarton – Glas og metal",
@@ -167,6 +169,8 @@ SUPPORTED_ITEMS = {
         "Restaffald",
         "Restaffald // Batterier og Småt Elektronik",
         "Rest",
+        "600L restaffald ugetømning",
+        "240 L restaffald ugetømning",
     ],
     "restaffaldmadaffald": [
         "Restaffald-Madaffald",
@@ -408,15 +412,19 @@ MATERIAL_LIST = {
         "Genbrugsspand, 240L (2-delt) (1 stk.)",
         "plast, MDK/metal, glas",
         "Genbrugsbeholder PMDK/MG-240L/3uge (1 stk.)",
+        "Dobbelt Genbrugsbeholder",
     ],
     "restaffald": [
         "rest",
         "9505: 770 L restaffald uge (2 stk.)",
         "Restaffald",
+        "Enkeltbeholder - Ekstra - Restaffald",
     ],
     "restaffaldmadaffald": [
         "*190 l rød, 14 dags tømning (1 stk.)",
         "240 liter mad- og restaffald - 2 rum",
+        "240 L todelt skraldespand med sæson tømning ved sommerhuse",
+        "240 L todelt skraldespand tømning ved sommerhuse",
         "energi",
         "(M/R)",
         "Mad- og restaffald",
