@@ -853,23 +853,35 @@ class IkastBrandeAPI(AffaldDKAPIBase):
             return data
 
     def get_next_upcoming_date(self, date_str):
-        current_year = self.today.year
+        """Read upcoming dates, ignoring trailing municipal footnote stars."""
+        # The same API instance survives daily refreshes and year boundaries.
+        today = dt.date.today()
         candidates = []
 
-        for part in date_str.split(','):
-            part = part.strip()
-            try:
-                # Parse as this year first
-                dt_this_year = dt.datetime.strptime(f"{part}-{current_year}", "%d-%m-%Y").date()
-                if dt_this_year >= self.today:
-                    candidates.append(dt_this_year)
-                else:
-                    # If in the past, add with next year
-                    dt_next_year = dt.datetime.strptime(f"{part}-{current_year + 1}", "%d-%m-%Y").date()
-                    candidates.append(dt_next_year)
-            except ValueError:
+        for raw_part in date_str.split(','):
+            if not raw_part.strip():
                 continue
-        return min(candidates) if candidates else None
+            part = re.sub(r'(?:\s*\*)+\s*$', '', raw_part.strip()).strip()
+            for year in (today.year, today.year + 1):
+                try:
+                    candidate = dt.datetime.strptime(f"{part}-{year}", "%d-%m-%Y").date()
+                except ValueError:
+                    # February 29 can be valid in the next year only.
+                    continue
+                if candidate >= today:
+                    candidates.append(candidate)
+                    break
+            else:
+                # Skipping a bad token could silently hide the nearest pickup.
+                message = f"Ikast-Brande: Cannot parse upcoming collection date {raw_part!r}"
+                _LOGGER.error(message)
+                raise AffaldDKNoConnection(message)
+
+        if not candidates:
+            message = "Ikast-Brande: No upcoming collection dates were provided"
+            _LOGGER.error(message)
+            raise AffaldDKNoConnection(message)
+        return min(candidates)
 
 
 class RenoSydAPI(AffaldDKAPIBase):

@@ -3,7 +3,15 @@ import pytest
 from freezegun import freeze_time
 from aiohttp import ClientSession
 from custom_components.affalddk.pyaffalddk.api import GarbageCollection
-from custom_components.affalddk.pyaffalddk.interface import AffaldDKAPIBase, AffaldOnlinePdfAPI, AffaldOnlineWeb, InfovisionAPI, split_housenumber
+from custom_components.affalddk.pyaffalddk.interface import (
+    AffaldDKAPIBase,
+    AffaldDKNoConnection,
+    AffaldOnlinePdfAPI,
+    AffaldOnlineWeb,
+    IkastBrandeAPI,
+    InfovisionAPI,
+    split_housenumber,
+)
 from pathlib import Path
 import pickle
 import json
@@ -691,6 +699,139 @@ async def test_affaldonlineweb_address_and_garbage(capsys, monkeypatch):
                 {'Materiel': 'Mad-/Rest', 'Tømningsdag': dt.date(2026, 11, 23)},
                 {'Materiel': 'Plast/MDK/Glas/Metal/Papir/Pap', 'Tømningsdag': dt.date(2026, 11, 23)},
             ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ('today', 'dates', 'expected'),
+    [
+        ('2026-12-11', '22-12', dt.date(2026, 12, 22)),
+        ('2026-12-11', '22-12*, 7-1, 21-1', dt.date(2026, 12, 22)),
+        ('2026-12-11', '22-12**', dt.date(2026, 12, 22)),
+        ('2026-12-11', '22-12***', dt.date(2026, 12, 22)),
+        ('2026-12-11', ' 22-12 * * * , 7-1 ', dt.date(2026, 12, 22)),
+        ('2026-12-11', '11-12*', dt.date(2026, 12, 11)),
+        ('2026-12-11', '7-1, 21-1', dt.date(2027, 1, 7)),
+        ('2026-12-11', '21-1, 7-1, 22-12*', dt.date(2026, 12, 22)),
+        ('2026-12-11', ' , 22-12*, , ', dt.date(2026, 12, 22)),
+        ('2027-12-11', '29-2*', dt.date(2028, 2, 29)),
+        ('2028-02-28', '29-2**', dt.date(2028, 2, 29)),
+    ],
+    ids=[
+        'plain', 'one-star', 'two-stars', 'three-stars', 'spaced-stars',
+        'same-day', 'next-year', 'unsorted', 'empty-separators',
+        'leap-day-next-year', 'leap-day-current-year',
+    ],
+)
+async def test_ikastbrande_upcoming_dates(today, dates, expected):
+    """Municipal footnotes do not hide the nearest collection date."""
+    async with ClientSession() as session:
+        with freeze_time(today):
+            api = IkastBrandeAPI('ikastbrande', session=session)
+            assert api.get_next_upcoming_date(dates) == expected
+
+
+@pytest.mark.asyncio
+async def test_ikastbrande_reference_date_updates_on_same_instance():
+    """A provider kept alive over New Year must use each day's date."""
+    async with ClientSession() as session:
+        with freeze_time('2026-12-31 12:00:00') as frozen_time:
+            api = IkastBrandeAPI('ikastbrande', session=session)
+            assert api.get_next_upcoming_date('31-12, 1-1') == dt.date(2026, 12, 31)
+
+            frozen_time.move_to('2027-01-01 12:00:00')
+            assert api.get_next_upcoming_date('1-1, 2-1') == dt.date(2027, 1, 1)
+
+            frozen_time.move_to('2027-01-02 12:00:00')
+            assert api.get_next_upcoming_date('1-1, 2-1') == dt.date(2027, 1, 2)
+
+
+@pytest.mark.asyncio
+@freeze_time('2026-12-11 12:00:00')
+@pytest.mark.parametrize(
+    'dates',
+    [
+        '31-2',
+        '29-2',
+        '22-12x',
+        '2*2-12',
+        '***',
+        '22-12*, unreadable, 7-1',
+    ],
+    ids=[
+        'invalid-day', 'no-upcoming-leap-day', 'unknown-suffix',
+        'embedded-star', 'stars-only', 'invalid-between-valid-dates',
+    ],
+)
+async def test_ikastbrande_invalid_dates_raise_and_log(dates, caplog):
+    """Skipping an unreadable token could silently hide the next pickup."""
+    async with ClientSession() as session:
+        api = IkastBrandeAPI('ikastbrande', session=session)
+        with caplog.at_level('ERROR', logger=IkastBrandeAPI.__module__):
+            with pytest.raises(
+                AffaldDKNoConnection,
+                match='Ikast-Brande: Cannot parse upcoming collection date',
+            ) as error:
+                api.get_next_upcoming_date(dates)
+        assert str(error.value) in caplog.messages
+
+
+@pytest.mark.asyncio
+@freeze_time('2026-12-11 12:00:00')
+@pytest.mark.parametrize('dates', ['', '   ', ', , '], ids=['empty', 'spaces', 'separators'])
+async def test_ikastbrande_empty_dates_raise_and_log(dates, caplog):
+    async with ClientSession() as session:
+        api = IkastBrandeAPI('ikastbrande', session=session)
+        with caplog.at_level('ERROR', logger=IkastBrandeAPI.__module__):
+            with pytest.raises(
+                AffaldDKNoConnection,
+                match='Ikast-Brande: No upcoming collection dates were provided',
+            ) as error:
+                api.get_next_upcoming_date(dates)
+        assert str(error.value) in caplog.messages
+
+
+@pytest.mark.asyncio
+@freeze_time('2026-12-11 12:00:00')
+async def test_ikastbrande_garbage_data_preserves_footnoted_rows(monkeypatch):
+    """Parse all containers from HTML, including footnotes and weighing links."""
+    html = (
+        '<table><tr><th>Materiel</th><th>Antal</th><th>Tømningsdag</th>'
+        '<th>Kommende tømninger</th></tr>'
+        '<tr><td>240 L Dobbeltbeholder Mad og Rest '
+        '(<a href="#weights">Vis vejninger</a>)</td>'
+        '<td>1</td><td>Torsdag</td><td>22-12<sup>*</sup>, 7-1, 21-1</td></tr>'
+        '<tr><td>240 L Enkeltbeholder - Ekstra - Restaffald '
+        '(<a href="#weights">Vis vejninger</a>)</td>'
+        '<td>1</td><td>Torsdag</td><td>22-12**, 7-1, 21-1</td></tr>'
+        '<tr><td>240 L Genbrugsbeholder, genbrugsplads, miljøøer m.v.</td>'
+        '<td>1</td><td>Torsdag</td><td>22-12***, 14-1, 4-2</td></tr>'
+        '</table>'
+    )
+
+    async with ClientSession() as session:
+        api = IkastBrandeAPI('ikastbrande', session=session)
+
+        async def post_request(url, para=None, **kwargs):
+            return html
+
+        monkeypatch.setattr(api, 'async_post_request', post_request)
+        result = await api.get_garbage_data('test-address')
+
+    assert result == [
+        {
+            'Materiel': '240 L Dobbeltbeholder Mad og Rest ( Vis vejninger )',
+            'Tømningsdag': dt.date(2026, 12, 22),
+        },
+        {
+            'Materiel': '240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+            'Tømningsdag': dt.date(2026, 12, 22),
+        },
+        {
+            'Materiel': '240 L Genbrugsbeholder, genbrugsplads, miljøøer m.v.',
+            'Tømningsdag': dt.date(2026, 12, 22),
+        },
+    ]
 
 
 @pytest.mark.asyncio

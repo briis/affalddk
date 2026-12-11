@@ -1,5 +1,12 @@
 # Changelog for Affaldshåndtering DK Home Assistant Integration
 
+## Unreleased
+
+### Fixed
+
+* Fixed Ikast-Brande skipping collection dates marked with holiday footnote stars, using an outdated reference date after daily refreshes, and not retrying failed fetches on the same day. Unreadable dates now produce an explicit error instead of silently hiding pickups.
+* Fixed Ikast-Brande's extra restaffald container being omitted, while preserving the original container descriptions.
+
 ## Version 3.6.3
 
 **Date**: `2026-11-03`
