@@ -8,6 +8,7 @@ from custom_components.affalddk.const import TRANSLATIONS
 from custom_components.affalddk.pyaffalddk import api, const
 from custom_components.affalddk.pyaffalddk.api import GarbageCollection
 from custom_components.affalddk.pyaffalddk.const import NAME_LIST
+from custom_components.affalddk.pyaffalddk.interface import AffaldDKNoConnection
 
 from .data import const_tests
 from pathlib import Path
@@ -189,6 +190,108 @@ def test_type_cleaning(capsys, monkeypatch):
                 if cat != category:
                     print(val, api.clean_fraction_string(val))
                 assert cat == category
+
+
+@pytest.mark.parametrize("material", [
+    '240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+    '240 L Enkeltbeholder - Ekstra - Restaffald',
+    '240 L Enkeltbeholder  -  Ekstra  -  Restaffald ( Vis vejninger )',
+])
+def test_ikastbrande_extra_rest_fraction(material):
+    assert api.get_garbage_types(material, 'Ikast-Brande', 'test-address', fail=True) == ['restaffald']
+
+
+@pytest.mark.parametrize("material, municipality", [
+    ('240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )', 'Aarhus'),
+    ('240 L Enkeltbeholder - Ekstra - Madaffald ( Vis vejninger )', 'Ikast-Brande'),
+])
+def test_ikastbrande_extra_rest_alias_is_limited(material, municipality):
+    """The municipal alias must not relabel another provider or waste type."""
+    assert api.get_garbage_types(material, municipality, 'test-address') == ['missing-type']
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-12-11 12:00:00")
+async def test_ikastbrande_all_fractions_keep_original_descriptions(monkeypatch):
+    descriptions = {
+        'restaffaldmadaffald': '240 L Dobbeltbeholder Mad og Rest ( Vis vejninger )',
+        'restaffald': '240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+        'plastmdkglasmetal': '240 L Genbrugsbeholder, genbrugsplads, miljøøer m.v.',
+    }
+    pickup_date = dt.date(2026, 12, 22)
+    rows = [
+        {'Materiel': description, 'Tømningsdag': pickup_date}
+        for description in descriptions.values()
+    ]
+
+    async def get_data(address_id):
+        assert address_id == 'test-address'
+        return rows
+
+    async with ClientSession() as session:
+        gc = GarbageCollection('Ikast-Brande', session=session, fail=True)
+        monkeypatch.setattr(gc._api, 'get_garbage_data', get_data)
+        pickups = await gc.get_pickup_data('test-address')
+
+    assert set(pickups) == set(descriptions) | {'next_pickup'}
+    for key, description in descriptions.items():
+        assert pickups[key].date == pickup_date
+        assert pickups[key].group == [key]
+        assert pickups[key].description == description
+    assert pickups['next_pickup'].date == pickup_date
+    assert pickups['next_pickup'].group == sorted(descriptions)
+    assert pickups['next_pickup'].description == ' | '.join(
+        descriptions[key] for key in sorted(descriptions)
+    )
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-12-11 12:00:00")
+async def test_ikastbrande_failed_fetch_retries_then_caches(monkeypatch):
+    calls = []
+
+    async def get_data(address_id):
+        calls.append(address_id)
+        if len(calls) == 1:
+            raise AffaldDKNoConnection('Synthetic collection-data failure')
+        return [{'Materiel': 'Restaffald', 'Tømningsdag': dt.date(2026, 12, 22)}]
+
+    async with ClientSession() as session:
+        gc = GarbageCollection('Ikast-Brande', session=session, fail=True)
+        monkeypatch.setattr(gc._api, 'get_garbage_data', get_data)
+
+        with pytest.raises(AffaldDKNoConnection, match='Synthetic collection-data failure'):
+            await gc.get_pickup_data('test-address')
+
+        pickups = await gc.get_pickup_data('test-address')
+        assert pickups['restaffald'].date == dt.date(2026, 12, 22)
+        assert calls == ['test-address', 'test-address']
+
+        cached = await gc.get_pickup_data('test-address')
+        assert cached == pickups
+        assert calls == ['test-address', 'test-address']
+
+
+@pytest.mark.asyncio
+async def test_ikastbrande_successful_fetch_refreshes_next_day(monkeypatch):
+    calls = []
+
+    async def get_data(address_id):
+        calls.append(address_id)
+        return [{'Materiel': 'Restaffald', 'Tømningsdag': dt.date.today()}]
+
+    with freeze_time("2026-12-31 12:00:00") as clock:
+        async with ClientSession() as session:
+            gc = GarbageCollection('Ikast-Brande', session=session, fail=True)
+            monkeypatch.setattr(gc._api, 'get_garbage_data', get_data)
+            pickups = await gc.get_pickup_data('test-address')
+            assert pickups['restaffald'].date == dt.date(2026, 12, 31)
+
+            clock.move_to("2027-01-01 12:00:00")
+            pickups = await gc.get_pickup_data('test-address')
+            assert pickups['restaffald'].date == dt.date(2027, 1, 1)
+            assert pickups['next_pickup'].date == dt.date(2027, 1, 1)
+            assert calls == ['test-address', 'test-address']
 
 
 def test_ics(capsys):

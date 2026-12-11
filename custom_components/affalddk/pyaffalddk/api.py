@@ -320,12 +320,17 @@ class GarbageCollection:
                             raise RuntimeWarning(f'Failed to convert date for Herning, "{item}"')
                         self.update_pickup_event(item['fraction'], address_id, _pickup_date)
             elif self._api_type == "ikastbrande":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    if item['Tømningsdag']:
-                        _pickup_date = item['Tømningsdag']
-                        fraction_name = item['Materiel']
-                        self.update_pickup_event(fraction_name, address_id, _pickup_date)
+                try:
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        if item['Tømningsdag']:
+                            _pickup_date = item['Tømningsdag']
+                            fraction_name = item['Materiel']
+                            self.update_pickup_event(fraction_name, address_id, _pickup_date)
+                except Exception:
+                    # A failed fetch must not count as today's successful refresh.
+                    self.today = None
+                    raise
             elif self._api_type in ("affaldonlineweb", "affaldonlinepdf"):
                 garbage_data = await self._api.get_garbage_data(address_id)
                 for item in garbage_data:
@@ -395,6 +400,11 @@ def get_garbage_types(item, municipality, address_id, fail=False):
             return SPECIAL_MATERIALS[special]
 
     fixed_items = clean_fraction_string(item)
+    # Removing "Ekstra" leaves adjacent separators in this municipal label.
+    if municipality.lower() == 'ikast-brande' and re.fullmatch(
+        r'enkeltbeholder\s*-\s*-\s*restaffald', fixed_items[0]
+    ):
+        return ['restaffald']
     if len(fixed_items) == 1 and fixed_items[0] == '':
         return ['not-supported']
     for fixed_item in fixed_items:
