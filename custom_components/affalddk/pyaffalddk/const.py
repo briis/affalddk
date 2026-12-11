@@ -142,11 +142,12 @@ STRIPS = [
         'rækkehuse', 'sommerhustømning', 'ved sommerhuse', 'henteordning', 'beholder til', '1-rums',
         'egenløsning', 'en-familie', 'enfamiliehus', 'm. sommertømning', "fælles",
         '-skel 0-2 meter', 'afstand over 5 meter', 'Jern/Elektronik/Hårde hvidevarer', ' ?', '**',
+        'med sæson',  # Varde: "skraldespand med sæson tømning ved sommerhuse"
 ]
 RE_WORDS = [
     r'(med )?14(\.)?[\s-]?(?:dags|dage|dages|dg)(\.)?',  # diffenrent ways of 14. dags
     r'\b\d+/\d+\.\s*uge\b', # fixing https://github.com/briis/affalddk/issues/373 looking for "2/4. uge" and "8/12. uge"
-    r'(?:2|3|4|6|8)?(\.)?[\s-]?(?:uge k|uge p|uge|ugers)',  # diffenrent ways of uge
+    r'(?:2|3|4|6|8)?(\.)?[\s-]?(?:uge k|uge p|uge|ugers|ugetømning)',  # diffenrent ways of uge
     r'(?:to|1|2)[\s-]?(?:delt|kammer|kammer-sh)',  # diffenrent ways of  2-delt or 2-kammer
     r'u.[\s]?takst',
     r'beh\.(,)?', r'\bgl\.', 'beholder', 'container', 'dobbeltbeholder', 'dobbelt', 'spand', r'(\d{2} )?tøm', 'villa', 'tømning', 'ekstra', 'havebolig', '5 m3',
@@ -161,6 +162,7 @@ RE_RAW = [
     r'(?<![\w/-])(?:25|90|140|150|190|240|360|370|400|660|770|1000)\s*l(?:tr|iter)?\.?(?=\b|[^a-zA-Z]|$)',  # remove volume parts
     r'(?<![\w/-])(?:25|90|140|150|190|240|360|370|400|660|770|1000)(?:ltr|liter)?\.?(?=[^a-zA-Z]|$)\b',  # remove volume parts (no space before L)
     r'^(?:90|140|190|240|370|400)\s',  # only remove "[vol] " if it is the start of the string like in Assens
+    r'^\d{2,4}l(?=\s)',  # leading volume written without a space, like "600L restaffald"
     ]
 
 ODD_EVEN_ARRAY = ["lige", "ulige"]

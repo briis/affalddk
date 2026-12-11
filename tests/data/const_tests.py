@@ -170,6 +170,7 @@ SUPPORTED_ITEMS = {
         "Restaffald // Batterier og Småt Elektronik",
         "Rest",
         "600L restaffald ugetømning",
+        "240 L restaffald ugetømning",
     ],
     "restaffaldmadaffald": [
         "Restaffald-Madaffald",
@@ -423,6 +424,7 @@ MATERIAL_LIST = {
         "*190 l rød, 14 dags tømning (1 stk.)",
         "240 liter mad- og restaffald - 2 rum",
         "240 L todelt skraldespand med sæson tømning ved sommerhuse",
+        "240 L todelt skraldespand tømning ved sommerhuse",
         "energi",
         "(M/R)",
         "Mad- og restaffald",
