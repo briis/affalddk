@@ -408,11 +408,13 @@ MATERIAL_LIST = {
         "Genbrugsspand, 240L (2-delt) (1 stk.)",
         "plast, MDK/metal, glas",
         "Genbrugsbeholder PMDK/MG-240L/3uge (1 stk.)",
+        "Dobbelt Genbrugsbeholder",
     ],
     "restaffald": [
         "rest",
         "9505: 770 L restaffald uge (2 stk.)",
         "Restaffald",
+        "Enkeltbeholder - Ekstra - Restaffald",
     ],
     "restaffaldmadaffald": [
         "*190 l rød, 14 dags tømning (1 stk.)",

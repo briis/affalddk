@@ -1,0 +1,69 @@
+<table class=table table-bordered summary=information om affaldsordninger>
+            <caption style="text-align: left"><h2>Mine ordninger</h2></caption>
+            <thead>
+              <tr>
+                <th scope="col">Materiel<br /></th>
+                <th style="text-align:right" scope="col">Antal</th>
+                <th scope="col">Ugedag</th>
+                <th scope="col">Kommende t&#248;mninger</th>
+                  <th style="text-align:right" scope="col">Pris i kr./&#197;r</th>
+              <tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td scope="row">
+                      240 L Dobbelt Genbrugsbeholder - Ekstra
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td>Tirsdag</td>
+                  <td><b>20-12*</b>, 12-1, 2-2</td>
+                    <td style="text-align:right">440,00</td>
+                </tr>
+                <tr>
+                    <td scope="row">
+                      240 L Dobbeltbeholder Mad og Rest (<a href="/Tomningsinfo/Visvejninger?AdresseId=1131&amp;siteType=R&amp;kom=0&amp;PladsArtskodeId=46160">Vis vejninger</a>)
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td>Torsdag</td>
+                  <td><b>22-12**</b>, 7-1, 21-1</td>
+                    <td style="text-align:right">1.150,00</td>
+                </tr>
+                <tr>
+                    <td scope="row">
+                      240 L Enkeltbeholder - Ekstra - Restaffald (<a href="/Tomningsinfo/Visvejninger?AdresseId=1131&amp;siteType=R&amp;kom=0&amp;PladsArtskodeId=84019">Vis vejninger</a>)
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td>Torsdag</td>
+                  <td><b>22-12***</b>, 7-1, 21-1</td>
+                    <td style="text-align:right">1.210,00</td>
+                </tr>
+                <tr>
+                    <td scope="row">
+                      240 L Genbrugsbeholder, genbrugsplads, milj&#248;&#248;er m.v.
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td>Tirsdag</td>
+                  <td><b>20-12****</b>, 12-1, 2-2</td>
+                    <td style="text-align:right">0,00</td>
+                </tr>
+                <tr>
+                    <td scope="row">
+                      Genbrugsordningsgebyr
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td></td>
+                  <td></td>
+                    <td style="text-align:right">1.810,00</td>
+                </tr>
+            </tbody>
+
+            <tfoot>
+              <tr>
+                  <th colspan="4" scope="row">
+                    I alt med moms:
+                  </th>
+                                  <th style="text-align:right">4.610,00</th>
+              </tr>
+            </tfoot>
+          </table>

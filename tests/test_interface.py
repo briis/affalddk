@@ -3,7 +3,7 @@ import pytest
 from freezegun import freeze_time
 from aiohttp import ClientSession
 from custom_components.affalddk.pyaffalddk.api import GarbageCollection
-from custom_components.affalddk.pyaffalddk.interface import AffaldDKAPIBase, AffaldOnlinePdfAPI, AffaldOnlineWeb, InfovisionAPI, split_housenumber
+from custom_components.affalddk.pyaffalddk.interface import AffaldDKAPIBase, AffaldOnlinePdfAPI, AffaldOnlineWeb, IkastBrandeAPI, InfovisionAPI, split_housenumber
 from pathlib import Path
 import pickle
 import json
@@ -31,6 +31,8 @@ renodjurs_data = json.loads((datadir/'renodjurs.data').read_text())
 provas_data = json.loads((datadir/'provas.data').read_text())
 herning_data = json.loads((datadir/'herning.data').read_text())
 tønder_data = json.loads((datadir/'tonfor.data').read_text())
+ikastbrande_vejlevej79 = (datadir/'ikastbrande_vejlevej79.data').read_text()
+ikastbrande_vejlevej115 = (datadir/'ikastbrande_vejlevej115.data').read_text()
 
 FREEZE_TIME = "2025-04-25"
 compare_file = (datadir/'compare_data.p')
@@ -691,6 +693,116 @@ async def test_affaldonlineweb_address_and_garbage(capsys, monkeypatch):
                 {'Materiel': 'Mad-/Rest', 'Tømningsdag': dt.date(2026, 11, 23)},
                 {'Materiel': 'Plast/MDK/Glas/Metal/Papir/Pap', 'Tømningsdag': dt.date(2026, 11, 23)},
             ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ('today', 'dates', 'expected'),
+    [
+        ('2026-12-11', '22-12, 7-1, 21-1', dt.date(2026, 12, 22)),
+        ('2026-12-11', '22-12*, 7-1, 21-1', dt.date(2026, 12, 22)),
+        ('2026-12-11', '22-12**', dt.date(2026, 12, 22)),
+        ('2026-12-11', '20-12**** , 12-1, 2-2', dt.date(2026, 12, 20)),
+        ('2026-12-11', ' 22-12 *  , 7-1 ', dt.date(2026, 12, 22)),
+        ('2026-12-11', '11-12*', dt.date(2026, 12, 11)),
+        ('2026-12-11', '7-1, 21-1', dt.date(2027, 1, 7)),
+        ('2026-12-11', '21-1, 7-1, 22-12*', dt.date(2026, 12, 22)),
+        ('2026-12-11', ' , 22-12*, , ', dt.date(2026, 12, 22)),
+        ('2027-12-11', '29-2*', dt.date(2028, 2, 29)),
+        ('2028-02-28', '29-2**', dt.date(2028, 2, 29)),
+    ],
+    ids=[
+        'plain', 'one-star', 'two-stars', 'four-stars', 'spaced-stars',
+        'same-day', 'next-year', 'unsorted', 'empty-separators',
+        'leap-day-next-year', 'leap-day-current-year',
+    ],
+)
+async def test_ikastbrande_upcoming_dates(today, dates, expected):
+    """The holiday footnote stars must not hide the nearest collection date."""
+    async with ClientSession() as session:
+        with freeze_time(today):
+            api = IkastBrandeAPI('ikastbrande', session=session)
+            assert api.get_next_upcoming_date(dates) == expected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('dates', ['***', '', '   ', ', , ', 'unreadable, 7-1'])
+async def test_ikastbrande_unreadable_dates_are_skipped(capsys, dates):
+    """An unknown footnote form keeps the row, and the other rows keep working."""
+    with capsys.disabled():
+        async with ClientSession() as session:
+            with freeze_time('2026-12-11'):
+                api = IkastBrandeAPI('ikastbrande', session=session)
+                result = api.get_next_upcoming_date(dates)
+                if '7-1' in dates:
+                    assert result == dt.date(2027, 1, 7)
+                else:
+                    assert result is None
+
+
+@pytest.mark.asyncio
+@freeze_time('2026-12-11')
+async def test_ikastbrande_garbage_data(capsys, monkeypatch):
+    """Real Ikast-Brande tables: holiday stars and the extra restaffald row."""
+    with capsys.disabled():
+        async with ClientSession() as session:
+            api = IkastBrandeAPI('ikastbrande', session=session)
+
+            async def post_request(url, para=None, **kwargs):
+                return ikastbrande_vejlevej79
+            monkeypatch.setattr(api, 'async_post_request', post_request)
+            result = await api.get_garbage_data('1131')
+            assert result == [
+                {'Materiel': '240 L Dobbelt Genbrugsbeholder - Ekstra',
+                 'Tømningsdag': dt.date(2026, 12, 20)},
+                {'Materiel': '240 L Dobbeltbeholder Mad og Rest ( Vis vejninger )',
+                 'Tømningsdag': dt.date(2026, 12, 22)},
+                {'Materiel': '240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+                 'Tømningsdag': dt.date(2026, 12, 22)},
+                {'Materiel': '240 L Genbrugsbeholder, genbrugsplads, miljøøer m.v.',
+                 'Tømningsdag': dt.date(2026, 12, 20)},
+            ]
+
+            async def post_request_skelordning(url, para=None, **kwargs):
+                return ikastbrande_vejlevej115
+            monkeypatch.setattr(api, 'async_post_request', post_request_skelordning)
+            result = await api.get_garbage_data('7831')
+            assert result == [
+                {'Materiel': 'Skelordning 240 L Dobbeltbeholder - Mad og Rest ( Vis vejninger )',
+                 'Tømningsdag': dt.date(2026, 12, 21)},
+                {'Materiel': 'Skelordning 240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+                 'Tømningsdag': dt.date(2026, 12, 21)},
+                {'Materiel': 'Skelordning 240 L Genbrugsbeholder, genbrugsplads, miljøøer m.v.',
+                 'Tømningsdag': dt.date(2026, 12, 21)},
+            ]
+
+
+@pytest.mark.asyncio
+@freeze_time('2026-12-11')
+async def test_ikastbrande_extra_restaffald_is_a_fraction(capsys, monkeypatch):
+    """The extra residual-waste container must reach the sensors."""
+    with capsys.disabled():
+        async with ClientSession() as session:
+            gc = GarbageCollection('Ikast-Brande', session=session, fail=True)
+
+            async def get_data(address_id):
+                return [
+                    {'Materiel': 'Skelordning 240 L Dobbeltbeholder - Mad og Rest ( Vis vejninger )',
+                     'Tømningsdag': dt.date(2026, 12, 21)},
+                    {'Materiel': 'Skelordning 240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+                     'Tømningsdag': dt.date(2026, 12, 21)},
+                    {'Materiel': 'Skelordning 240 L Genbrugsbeholder, genbrugsplads, miljøøer m.v.',
+                     'Tømningsdag': dt.date(2026, 12, 21)},
+                ]
+            monkeypatch.setattr(gc._api, 'get_garbage_data', get_data)
+            pickups = await gc.get_pickup_data('7831')
+
+            assert set(pickups) == {'restaffaldmadaffald', 'restaffald', 'plastmdkglasmetal', 'next_pickup'}
+            assert pickups['restaffald'].date == dt.date(2026, 12, 21)
+            assert pickups['restaffald'].description == \
+                'Skelordning 240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )'
+            assert pickups['next_pickup'].date == dt.date(2026, 12, 21)
+            assert pickups['next_pickup'].group == ['plastmdkglasmetal', 'restaffald', 'restaffaldmadaffald']
 
 
 @pytest.mark.asyncio

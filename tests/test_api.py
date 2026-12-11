@@ -191,6 +191,26 @@ def test_type_cleaning(capsys, monkeypatch):
                 assert cat == category
 
 
+@pytest.mark.parametrize("material", [
+    '240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+    '240 L Enkeltbeholder - Ekstra - Restaffald',
+    'Skelordning 240 L Enkeltbeholder - Ekstra - Restaffald ( Vis vejninger )',
+    '240 L Enkeltbeholder  -  Ekstra  -  Restaffald ( Vis vejninger )',
+])
+def test_ikastbrande_extra_restaffald(capsys, material):
+    """Stripping "Ekstra" must not leave an unreadable fraction (issue #490)."""
+    with capsys.disabled():
+        assert api.clean_fraction_string(material)[0] == 'enkeltbeholder - restaffald'
+        assert api.get_garbage_types(material, 'Ikast-Brande', 'test-address', fail=True) == ['restaffald']
+
+
+def test_ikastbrande_extra_genbrugsbeholder(capsys):
+    """An extra recycling container is not residual waste."""
+    with capsys.disabled():
+        material = '240 L Dobbelt Genbrugsbeholder - Ekstra'
+        assert api.get_garbage_types(material, 'Ikast-Brande', 'test-address', fail=True) == ['plastmdkglasmetal']
+
+
 def test_ics(capsys):
     with capsys.disabled():
         odense_ics_data = (datadir/'odense_ics.data').read_text()

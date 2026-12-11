@@ -8,6 +8,8 @@
 * Added the Bleaffald (diaper waste) fraction, used by København ([#477](https://github.com/briis/affalddk/pull/477))
 
 ### Fixed
+* Fixed Ikast-Brande reporting the wrong next pickup around holidays: the municipality marks moved collections with trailing asterisks (`22-12*`, up to `20-12****`), which the date parser could not read, so the starred — and usually nearest — date was silently dropped ([#490](https://github.com/briis/affalddk/pull/490))
+* Fixed the extra residual-waste container (`240 L Enkeltbeholder - Ekstra - Restaffald`) missing from Ikast-Brande, and added its `240 L Dobbelt Genbrugsbeholder - Ekstra` recycling container
 * Fixed Silkeborg missing fractions ([#473](https://github.com/briis/affalddk/pull/473))
 * Fixed Sorø (and the other affaldonline PDF municipalities) returning no pickups: `showInfo.php` now HTML-escapes the calendar link (`&amp;forbid=...`), so the escaped parameter names were sent to `showToemCal.php`, which answered with a generic "no pickup dates" PDF instead of the address calendar ([#479](https://github.com/briis/affalddk/issues/479))
 * A failed affaldonline PDF fetch now logs the HTTP status and response size at debug level instead of silently returning no data
