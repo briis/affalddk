@@ -31,8 +31,8 @@ renodjurs_data = json.loads((datadir/'renodjurs.data').read_text())
 provas_data = json.loads((datadir/'provas.data').read_text())
 herning_data = json.loads((datadir/'herning.data').read_text())
 tønder_data = json.loads((datadir/'tonfor.data').read_text())
-ikastbrande_vejlevej79 = (datadir/'ikastbrande_vejlevej79.data').read_text()
-ikastbrande_vejlevej115 = (datadir/'ikastbrande_vejlevej115.data').read_text()
+ikastbrande_1 = (datadir/'ikastbrande_1.data').read_text()
+ikastbrande_2 = (datadir/'ikastbrande_2.data').read_text()
 
 FREEZE_TIME = "2025-04-25"
 compare_file = (datadir/'compare_data.p')
@@ -743,15 +743,15 @@ async def test_ikastbrande_unreadable_dates_are_skipped(capsys, dates):
 @pytest.mark.asyncio
 @freeze_time('2026-12-11')
 async def test_ikastbrande_garbage_data(capsys, monkeypatch):
-    """Real Ikast-Brande tables: holiday stars and the extra restaffald row."""
+    """Ikast-Brande tables: holiday stars and the extra restaffald row."""
     with capsys.disabled():
         async with ClientSession() as session:
             api = IkastBrandeAPI('ikastbrande', session=session)
 
             async def post_request(url, para=None, **kwargs):
-                return ikastbrande_vejlevej79
+                return ikastbrande_1
             monkeypatch.setattr(api, 'async_post_request', post_request)
-            result = await api.get_garbage_data('1131')
+            result = await api.get_garbage_data('test-address')
             assert result == [
                 {'Materiel': '240 L Dobbelt Genbrugsbeholder - Ekstra',
                  'Tømningsdag': dt.date(2026, 12, 20)},
@@ -764,9 +764,9 @@ async def test_ikastbrande_garbage_data(capsys, monkeypatch):
             ]
 
             async def post_request_skelordning(url, para=None, **kwargs):
-                return ikastbrande_vejlevej115
+                return ikastbrande_2
             monkeypatch.setattr(api, 'async_post_request', post_request_skelordning)
-            result = await api.get_garbage_data('7831')
+            result = await api.get_garbage_data('test-address')
             assert result == [
                 {'Materiel': 'Skelordning 240 L Dobbeltbeholder - Mad og Rest ( Vis vejninger )',
                  'Tømningsdag': dt.date(2026, 12, 21)},
@@ -795,7 +795,7 @@ async def test_ikastbrande_extra_restaffald_is_a_fraction(capsys, monkeypatch):
                      'Tømningsdag': dt.date(2026, 12, 21)},
                 ]
             monkeypatch.setattr(gc._api, 'get_garbage_data', get_data)
-            pickups = await gc.get_pickup_data('7831')
+            pickups = await gc.get_pickup_data('test-address')
 
             assert set(pickups) == {'restaffaldmadaffald', 'restaffald', 'plastmdkglasmetal', 'next_pickup'}
             assert pickups['restaffald'].date == dt.date(2026, 12, 21)

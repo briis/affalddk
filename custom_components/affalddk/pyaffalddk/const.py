@@ -149,7 +149,7 @@ RE_WORDS = [
     r'(?:2|3|4|6|8)?(\.)?[\s-]?(?:uge k|uge p|uge|ugers)',  # diffenrent ways of uge
     r'(?:to|1|2)[\s-]?(?:delt|kammer|kammer-sh)',  # diffenrent ways of  2-delt or 2-kammer
     r'u.[\s]?takst',
-    r'beh\.(,)?', r'\bgl\.', 'beholder', 'container', 'dobbeltbeholder', 'spand', r'(\d{2} )?tøm', 'villa', 'tømning', 'ekstra', 'havebolig', '5 m3',
+    r'beh\.(,)?', r'\bgl\.', 'beholder', 'container', 'dobbeltbeholder', 'dobbelt', 'spand', r'(\d{2} )?tøm', 'villa', 'tømning', 'ekstra', 'havebolig', '5 m3',
     r'stand(?: p| e)?', 'andel', 'skel', 'skelordning', 'hver', 'nord', 'syd', 'øst', 'vest', r'sommer(hus)?( \d{2}\+?)?', 'vinter',
     r'distrikt (?:[A-Za-z]|\d+)', 'rute [0-9]', 's[0-9]{1,2}', 'd[0-9]', r'/\d{2}',
     r'(?:plast|gen|dag)-standplads 2-20 meter',
