@@ -275,6 +275,7 @@
         "Plast/Metal/Papir"
     ],
     "restaffald": [
+        "600l restaffald ugetømning",
         "Industri Restaffald",
         "Rest",
         "Restaffald",
@@ -311,7 +312,8 @@
         "Restaffald-Madaffald",
         "Restaffald/Madaffald",
         "rød",
-        "skraldespand"
+        "skraldespand",
+        "skraldespand med sæson"
     ],
     "restplast": [
         "Rest + plast/MDK"

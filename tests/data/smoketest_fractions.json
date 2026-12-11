@@ -915,5 +915,19 @@
     "restaffaldmadaffald": "Restaffald/Madaffald",
     "metalglas": "Glas/Metal",
     "next_pickup": "Pap & Papir | Plast & Madkarton"
+  },
+  "varde_490": {
+    "restaffaldmadaffald": "240 L todelt skraldespand med sæson tømning ved sommerhuse",
+    "plastmdkglasmetal": "240 L todelt genbrugsspand hver 3. uge ved sommerhuse",
+    "next_pickup": "Rest & Madaffald"
+  },
+  "randers_490": {
+    "restaffald": "600L restaffald ugetømning",
+    "storskrald": "Storskrald distrikt 4",
+    "madaffald": "140L madaffald 14 dags tømning",
+    "plastmadkarton": "240L plast, MDK",
+    "pappapir": "400L papir, pap",
+    "metalglas": "240L metal, glas gl.",
+    "next_pickup": "Restaffald"
   }
 }
