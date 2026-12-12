@@ -1,0 +1,60 @@
+<table class=table table-bordered summary=information om affaldsordninger>
+            <caption style="text-align: left"><h2>Mine ordninger</h2></caption>
+            <thead>
+              <tr>
+                <th scope="col">Materiel<br /></th>
+                <th style="text-align:right" scope="col">Antal</th>
+                <th scope="col">Ugedag</th>
+                <th scope="col">Kommende t&#248;mninger</th>
+                  <th style="text-align:right" scope="col">Pris i kr./&#197;r</th>
+              <tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td scope="row">
+                      Genbrugsordningsgebyr
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td></td>
+                  <td></td>
+                    <td style="text-align:right">1.810,00</td>
+                </tr>
+                <tr>
+                    <td scope="row">
+                      Skelordning 240 L Dobbeltbeholder - Mad og Rest (<a href="/Tomningsinfo/Visvejninger?AdresseId=2222&amp;siteType=R&amp;kom=0&amp;PladsArtskodeId=3">Vis vejninger</a>)
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td>Onsdag</td>
+                  <td><b>21-12*</b>, 6-1, 20-1</td>
+                    <td style="text-align:right">1.050,00</td>
+                </tr>
+                <tr>
+                    <td scope="row">
+                      Skelordning 240 L Enkeltbeholder - Ekstra - Restaffald (<a href="/Tomningsinfo/Visvejninger?AdresseId=2222&amp;siteType=R&amp;kom=0&amp;PladsArtskodeId=4">Vis vejninger</a>)
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td>Onsdag</td>
+                  <td><b>21-12**</b>, 6-1, 20-1</td>
+                    <td style="text-align:right">1.110,00</td>
+                </tr>
+                <tr>
+                    <td scope="row">
+                      Skelordning 240 L Genbrugsbeholder, genbrugsplads, milj&#248;&#248;er m.v.
+                    </td>
+                  <td style="text-align:right">1</td>
+                  <td>Onsdag</td>
+                  <td><b>21-12***</b>, 13-1, 3-2</td>
+                    <td style="text-align:right">0,00</td>
+                </tr>
+            </tbody>
+
+            <tfoot>
+              <tr>
+                  <th colspan="4" scope="row">
+                    I alt med moms:
+                  </th>
+                                  <th style="text-align:right">3.970,00</th>
+              </tr>
+            </tfoot>
+          </table>

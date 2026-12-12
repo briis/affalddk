@@ -440,6 +440,9 @@ def clean_fraction_string(item):
         fixed_item = fixed_item.split(':')[1]
 
     fixed_item = fixed_item.strip().rstrip(',').lstrip(', ').rstrip(' -').lstrip('- ').lstrip('*')
+    # Removing a word can leave an empty separator behind ("enkeltbeholder -
+    # ekstra - restaffald" becomes "enkeltbeholder -  - restaffald").
+    fixed_item = re.sub(r'(\s*-\s*){2,}', ' - ', fixed_item)
     return [fixed_item.strip()] + strings_in_parenthesis
 
 

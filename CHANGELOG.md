@@ -1,16 +1,33 @@
 # Changelog for Affaldshåndtering DK Home Assistant Integration
 
-## Version 3.6.3
+## Version 3.6.5
 
-**Date**: `2026-11-03`
+**Date**: `2026-12-11`
+
+### Fixed
+* Fixed Ikast-Brande reporting the wrong next pickup around holidays: the municipality marks moved collections with trailing asterisks (`22-12*`, up to `20-12****`), which the date parser could not read, so the starred — and usually nearest — date was silently dropped ([#490](https://github.com/briis/affalddk/pull/490))
+* Fixed the extra residual-waste container (`240 L Enkeltbeholder - Ekstra - Restaffald`) missing from Ikast-Brande, and added its `240 L Dobbelt Genbrugsbeholder - Ekstra` recycling container
+* Fixed the `Afhentning af juletræ` and `Plast/Drikkekarton` fractions missing from the fraction map, which dropped the Christmas tree pickup in Høje-Taastrup and the plastic and carton pickup in Middelfart
+* Fixed `600L restaffald ugetømning` (Randers) and `240 L todelt skraldespand med sæson tømning ved sommerhuse` (Varde) missing from the fraction map. `ugetømning` and `med sæson` are now stripped as words, and a leading volume written without a space (`600L`) is removed, so these no longer need a literal entry
+
+## Version 3.6.4
+
+**Date**: `2026-11-19`
 
 ### Added
 * Added the Bleaffald (diaper waste) fraction, used by København ([#477](https://github.com/briis/affalddk/pull/477))
 
 ### Fixed
-* Fixed Silkeborg missing fractions ([#473](https://github.com/briis/affalddk/pull/473))
 * Fixed Sorø (and the other affaldonline PDF municipalities) returning no pickups: `showInfo.php` now HTML-escapes the calendar link (`&amp;forbid=...`), so the escaped parameter names were sent to `showToemCal.php`, which answered with a generic "no pickup dates" PDF instead of the address calendar ([#479](https://github.com/briis/affalddk/issues/479))
 * A failed affaldonline PDF fetch now logs the HTTP status and response size at debug level instead of silently returning no data
+* Retry setup when the first fetch fails ([#482](https://github.com/briis/affalddk/pull/482))
+
+## Version 3.6.3
+
+**Date**: `2026-11-03`
+
+### Fixed
+* Fixed Silkeborg missing fractions ([#473](https://github.com/briis/affalddk/pull/473))
 
 
 ---------------------------

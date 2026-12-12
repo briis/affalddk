@@ -857,18 +857,23 @@ class IkastBrandeAPI(AffaldDKAPIBase):
         candidates = []
 
         for part in date_str.split(','):
-            part = part.strip()
-            try:
-                # Parse as this year first
-                dt_this_year = dt.datetime.strptime(f"{part}-{current_year}", "%d-%m-%Y").date()
-                if dt_this_year >= self.today:
-                    candidates.append(dt_this_year)
-                else:
-                    # If in the past, add with next year
-                    dt_next_year = dt.datetime.strptime(f"{part}-{current_year + 1}", "%d-%m-%Y").date()
-                    candidates.append(dt_next_year)
-            except ValueError:
+            # Ikast-Brande flags holiday collections with trailing asterisks
+            # ("22-12*", "20-12****") - one star per affected pickup.
+            part = part.strip().rstrip('*').strip()
+            if not part:
                 continue
+            for year in (current_year, current_year + 1):
+                try:
+                    # Parse as this year first
+                    candidate = dt.datetime.strptime(f"{part}-{year}", "%d-%m-%Y").date()
+                except ValueError:
+                    # 29-2 only exists in a leap year, so try the next one.
+                    continue
+                if candidate >= self.today:
+                    candidates.append(candidate)
+                    break
+            else:
+                _LOGGER.debug(f'Ikast-Brande: Cannot read collection date "{part}"')
         return min(candidates) if candidates else None
 
 
