@@ -81,7 +81,7 @@
     "restaffaldmadaffald": "240 L Rest/Mad - Beholder (Privat)",
     "restaffald": "190 L Restaffald - Ekstra beholder (tilvalg) (Privat)",
     "storskrald": "Storskrald - Distrikt 5 (Privat)",
-    "pappi": "370 l Plast+MDK/Papir - Egenløsning (Privat)",
+    "papirplast": "370 l Plast+MDK/Papir - Egenløsning (Privat)",
     "pap": "240 l Pap Egenløsning (Privat)",
     "metalglas": "240 l Glas/metal Egenløsning (Privat)",
     "next_pickup": "Restaffald | Rest & Madaffald"
@@ -167,7 +167,7 @@
   "rødovre_1": {
     "restaffaldmadaffald": "240 L beholder til mad- og restaffald",
     "storskrald": "Storskrald - Villa",
-    "pappi": "240 L - Plast og Papir",
+    "papirplast": "240 L - Plast og Papir",
     "metalglas": "240 L - Metal og Glas",
     "haveaffald": "Indsamling af haveaffald (sække og beholder)",
     "farligtaffaldmiljoboks": "Rød miljøboks",
@@ -177,7 +177,7 @@
   "rødovre_2": {
     "restaffaldmadaffald": "240 L beholder til mad- og restaffald",
     "storskrald": "Storskrald - Villa",
-    "pappi": "240 L - Plast og Papir",
+    "papirplast": "240 L - Plast og Papir",
     "metalglas": "240 L - Metal og Glas",
     "haveaffald": "240 L - Haveaffald",
     "farligtaffaldmiljoboks": "Rød miljøboks",

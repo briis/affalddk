@@ -5,10 +5,10 @@
 **Date**: `2026-12-14`
 
 ### Added
-* Added the `Papir & Plast` fraction for containers that hold paper and plastic but **not** cardboard. Previously these were reported as `Pap, Papir & Plast`, so e.g. Allerød showed a cardboard bin the household does not have ([#493](https://github.com/briis/affalddk/issues/493)). Affected are the spellings `Papir/plast`, `Papir/Plast & MDK`, `Papir/Plast og kartoner` and `Papir- Plast/Mad- og Drikkekartoner` (Allerød, Hørsholm, Rudersdal, Furesø, Herlev, Ishøj, Vallensbæk, Ballerup, Glostrup, Høje-Taastrup)
+* Added the `Papir & Plast` fraction for containers that hold paper and plastic but **not** cardboard. Previously these were reported as `Pap, Papir & Plast`, so e.g. Allerød showed a cardboard bin the household does not have ([#493](https://github.com/briis/affalddk/issues/493)). Affected are the spellings `Papir/plast`, `Papir/Plast & MDK`, `Papir/Plast og kartoner`, `Papir- Plast/Mad- og Drikkekartoner`, `Papir/Plast og MDK`, `Plast MDK og papir`, `Plast og Mad- & drikkekartoner/Papir`, `Plast/papir`, `Plast/Papir`, `Plast+MDK/Papir` and `Plast og Papir` (Allerød, Hørsholm, Rudersdal, Furesø, Herlev, Ishøj, Vallensbæk, Ballerup, Glostrup, Høje-Taastrup, Rødovre, Egedal)
 
 ### Changed
-* `Pap, Papir & Plast` is unchanged for the spellings that really do include cardboard: `PAPPI` (Roskilde), `PMDK/PP` (Vordingborg), `Plast/MDK & PP` (Faxe), `Plast & MD-Karton / PP` (Næstved), `Plast/papir` (Rødovre), `Plast+MDK/Papir` (Egedal) and the explicit `pap`/`papir`/`plast` combinations (Aalborg, Rebild, Holstebro, Nyborg, Thy, Sorø)
+* `Pap, Papir & Plast` is unchanged for the spellings that really do include cardboard: `PAPPI` (Roskilde), `PMDK/PP` (Vordingborg), `Plast/MDK & PP` (Faxe), `Plast & MD-Karton / PP` (Næstved) and the spellings that explicitly name `pap` (Aalborg, Rebild, Holstebro, Nyborg, Thy, Sorø)
 * Affected sensors change friendly name from `Pap, Papir & Plast` to `Papir & Plast` after a restart. The old `pappi` entity is left behind as unavailable in the registry and can be removed manually
 
 ## Version 3.6.5
