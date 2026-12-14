@@ -81,7 +81,7 @@
     "restaffaldmadaffald": "240 L Rest/Mad - Beholder (Privat)",
     "restaffald": "190 L Restaffald - Ekstra beholder (tilvalg) (Privat)",
     "storskrald": "Storskrald - Distrikt 5 (Privat)",
-    "pappi": "370 l Plast+MDK/Papir - Egenløsning (Privat)",
+    "papirplast": "370 l Plast+MDK/Papir - Egenløsning (Privat)",
     "pap": "240 l Pap Egenløsning (Privat)",
     "metalglas": "240 l Glas/metal Egenløsning (Privat)",
     "next_pickup": "Restaffald | Rest & Madaffald"
@@ -101,7 +101,7 @@
     "metalglas": "240 L glas/metal",
     "pap": "240 L pap",
     "restaffaldmadaffald": "9402: 240 L mad- og restaffald 14. dage skel",
-    "pappi": "240 L papir/plast og kartoner",
+    "papirplast": "240 L papir/plast og kartoner",
     "next_pickup": "Metal & Glas"
   },
   "lyngby_1": {
@@ -151,7 +151,7 @@
   "rudersdal_1": {
     "restaffaldmadaffald": "Rest/mad",
     "farligtaffald": "Farligt affald",
-    "pappi": "Papir/plast",
+    "papirplast": "Papir/plast",
     "pap": "Pap",
     "metalglas": "Glas/metal",
     "storskrald": "Storskrald",
@@ -167,7 +167,7 @@
   "rødovre_1": {
     "restaffaldmadaffald": "240 L beholder til mad- og restaffald",
     "storskrald": "Storskrald - Villa",
-    "pappi": "240 L - Plast og Papir",
+    "papirplast": "240 L - Plast og Papir",
     "metalglas": "240 L - Metal og Glas",
     "haveaffald": "Indsamling af haveaffald (sække og beholder)",
     "farligtaffaldmiljoboks": "Rød miljøboks",
@@ -177,7 +177,7 @@
   "rødovre_2": {
     "restaffaldmadaffald": "240 L beholder til mad- og restaffald",
     "storskrald": "Storskrald - Villa",
-    "pappi": "240 L - Plast og Papir",
+    "papirplast": "240 L - Plast og Papir",
     "metalglas": "240 L - Metal og Glas",
     "haveaffald": "240 L - Haveaffald",
     "farligtaffaldmiljoboks": "Rød miljøboks",
@@ -192,7 +192,7 @@
   "høje-taastrup_280": {
     "restaffaldmadaffald": "Mad/Rest",
     "haveaffald": "Haveaff.",
-    "pappi": "Papir- Plast/Mad- og Drikkekartoner",
+    "papirplast": "Papir- Plast/Mad- og Drikkekartoner",
     "metalglas": "Metal/glas",
     "storskrald": "Storskrald",
     "pap": "Pap",
@@ -250,7 +250,7 @@
   },
   "rudersdal_289": {
     "restaffaldmadaffald": "Rest/mad",
-    "pappi": "Papir/plast",
+    "papirplast": "Papir/plast",
     "pap": "Pap",
     "storskrald": "Storskrald",
     "metalglas": "Glas/metal",
@@ -258,13 +258,13 @@
     "next_pickup": "Rest & Madaffald"
   },
   "herlev_290": {
-    "pappi": "Papir/Plast & MDK",
+    "papirplast": "Papir/Plast & MDK",
     "restaffaldmadaffald": "Mad/Rest affald",
     "pap": "Pap",
     "juletrae": "Juletræer",
     "storskrald": "Storskrald",
     "metalglas": "Metal/Glas affald",
-    "next_pickup": "Pap, Papir & Plast"
+    "next_pickup": "Papir & Plast"
   },
   "bornholm_291": {
     "restplast": "240 l rest + plast/MDK",
@@ -283,16 +283,16 @@
     "next_pickup": "Haveaffald | Rest & Madaffald"
   },
   "allerød_294": {
-    "pappi": "Papir/plast",
+    "papirplast": "Papir/plast",
     "restaffaldmadaffald": "Rest/mad",
     "pap": "Pap",
     "storskrald": "Storskrald",
     "metalglas": "Glas/metal",
     "farligtaffald": "Farligt affald",
-    "next_pickup": "Pap, Papir & Plast"
+    "next_pickup": "Papir & Plast"
   },
   "ballerup_1": {
-    "pappi": "Tømning af Papir/Plast & MDK",
+    "papirplast": "Tømning af Papir/Plast & MDK",
     "storskrald": "Tømning af Storskrald",
     "farligtaffald": "Tømning af Farligt affald",
     "restaffaldmadaffald": "Tømning af Mad/Rest",
@@ -300,31 +300,31 @@
     "juletrae": "Tømning af Juletræer",
     "metalglas": "Tømning af Metal/Glas",
     "haveaffald": "Tømning af Haveaffald",
-    "next_pickup": "Pap, Papir & Plast"
+    "next_pickup": "Papir & Plast"
   },
   "furesø_1": {
-    "pappi": "Papir/Plast & MDK",
+    "papirplast": "Papir/Plast & MDK",
     "restaffaldmadaffald": "Mad/Rest affald",
     "pap": "Pap",
     "metalglas": "Metal/Glas affald",
-    "next_pickup": "Pap, Papir & Plast"
+    "next_pickup": "Papir & Plast"
   },
   "ishøj_1": {
     "haveaffald": "Haveaffald",
     "restaffaldmadaffald": "Mad/Rest affald",
-    "pappi": "Papir/Plast & MDK",
+    "papirplast": "Papir/Plast & MDK",
     "pap": "Pap",
     "storskrald": "Storskrald",
     "next_pickup": "Haveaffald"
   },
   "vallensbæk_1": {
     "restaffaldmadaffald": "Mad/Rest affald",
-    "pappi": "Papir/Plast & MDK",
+    "papirplast": "Papir/Plast & MDK",
     "storskrald": "Storskrald",
     "pap": "Pap",
     "haveaffald": "Haveaffald",
     "metalglas": "Metal/Glas affald",
-    "next_pickup": "Pap, Papir & Plast | Rest & Madaffald"
+    "next_pickup": "Papir & Plast | Rest & Madaffald"
   },
   "vejle_1": {
     "dagrenovation": "240 L Dagrenovation 2-delt",
@@ -466,7 +466,7 @@
   "allerød_315": {
     "restaffaldmadaffald": "Rest/mad",
     "pap": "Pap",
-    "pappi": "Papir/plast",
+    "papirplast": "Papir/plast",
     "metalglas": "Glas/metal",
     "storskrald": "Storskrald",
     "farligtaffald": "Farligt affald",
@@ -634,7 +634,7 @@
   "ballerup_2": {
     "farligtaffald": "Tømning af Farligt affald",
     "restaffaldmadaffald": "Tømning af Mad/Rest",
-    "pappi": "Tømning af Papir/Plast & MDK",
+    "papirplast": "Tømning af Papir/Plast & MDK",
     "pap": "Tømning af Pap",
     "storskrald": "Tømning af Storskrald",
     "juletrae": "Tømning af Juletræer",
@@ -713,7 +713,7 @@
   "hørsholm_427": {
     "restaffaldmadaffald": "Rest/mad",
     "restaffald": "Restaffald",
-    "pappi": "Papir/plast",
+    "papirplast": "Papir/plast",
     "farligtaffald": "Farligt affald",
     "storskrald": "Storskrald",
     "metalglas": "Glas/metal",
@@ -904,7 +904,7 @@
   "hoje_taastrup_490": {
     "restaffaldmadaffald": "Tømning Mad/Rest",
     "pap": "Tømning Pap",
-    "pappi": "Tømning Papir- Plast/Mad- og Drikkekartoner",
+    "papirplast": "Tømning Papir- Plast/Mad- og Drikkekartoner",
     "juletrae": "Afhentning af juletræ",
     "metalglas": "Tømning Metal/glas",
     "next_pickup": "Rest & Madaffald"
