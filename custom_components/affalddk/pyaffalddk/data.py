@@ -47,6 +47,7 @@ class PickupEvents:
     papirglasdaaser: list[PickupType] | None = None
     papirglasmetalplast: list[PickupType] | None = None
     papirmetal: list[PickupType] | None = None
+    papirplast: list[PickupType] | None = None
     pappair: list[PickupType] | None = None
     pappapirglasmetal: list[PickupType] | None = None
     pappi: list[PickupType] | None = None

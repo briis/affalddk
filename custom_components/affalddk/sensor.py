@@ -146,6 +146,10 @@ SENSOR_TYPES: tuple[AffaldDKSensorEntityDescription, ...] = (
         name="Papir & Metal",
     ),
     AffaldDKSensorEntityDescription(
+        key="papirplast",
+        name="Papir & Plast",
+    ),
+    AffaldDKSensorEntityDescription(
         key="pappapir",
         name="Pap & Papir",
     ),

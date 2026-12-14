@@ -140,13 +140,9 @@
         "Pap/papir og plastik/kartoner",
         "Papir & Pap / Plast & MDK",
         "Papir & småt pap",
-        "Papir- Plast/Mad- og Drikkekartoner",
         "Papir-pap/plast-MDK",
         "Papir/Pap/Plast/Mad-drikkekarton",
         "Papir/pap/plast/mdk",
-        "Papir/plast",
-        "Papir/Plast & MDK",
-        "Papir/Plast og kartoner",
         "Papir/Plast og MDK",
         "PAPPI",
         "Plast & MD-Karton / PP",
@@ -164,6 +160,12 @@
         "PMD/PP",
         "PMDK/PP",
         "PP/MDK-plast"
+    ],
+    "papirplast": [
+        "Papir- Plast/Mad- og Drikkekartoner",
+        "Papir/plast",
+        "Papir/Plast & MDK",
+        "Papir/Plast og kartoner"
     ],
     "papir": [
         "Papir",
