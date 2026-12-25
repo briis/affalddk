@@ -324,3 +324,43 @@ async def test_herning_retry_same_day(capsys, monkeypatch):
             pickups = await gc.get_pickup_data('906426')
             assert len(calls) == 2
             assert pickups['next_pickup'].date == dt.date(2026, 12, 28)
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-12-22 10:00:00")
+async def test_herning_week_numbers_year(capsys):
+    """ISO week numbers must be paired with the ISO year, not the calendar year."""
+    with capsys.disabled():
+        async with ClientSession() as session:
+            gc = GarbageCollection('Herning', session=session, fail=True)
+            # week 52 of 2026: weeks below 52 are in the new year
+            assert gc._api.get_weeks('Ugenumre: 53,3,6') == [[53, 2026], [3, 2027], [6, 2027]]
+
+
+@pytest.mark.asyncio
+@freeze_time("2025-12-29 10:00:00")
+async def test_herning_week_numbers_iso_year_ahead(capsys):
+    """29-12-2025 is week 1 of 2026, though the calendar year is still 2025."""
+    with capsys.disabled():
+        async with ClientSession() as session:
+            gc = GarbageCollection('Herning', session=session, fail=True)
+            assert gc._api.get_weeks('Ugenumre: 3,6,9') == [[3, 2026], [6, 2026], [9, 2026]]
+            assert api.weekday_week_to_date('Mandag', 3, 2026) == dt.date(2026, 1, 12)
+
+
+@pytest.mark.asyncio
+@freeze_time("2027-01-01 10:00:00")
+async def test_herning_week_numbers_iso_year_behind(capsys, monkeypatch):
+    """01-01-2027 is still week 53 of 2026 - the weeks listed are weeks of 2027."""
+    with capsys.disabled():
+        async with ClientSession() as session:
+            gc = GarbageCollection('Herning', session=session, fail=True)
+            weeks = gc._api.get_weeks('Ugenumre: 3,6,9')
+            assert weeks == [[3, 2027], [6, 2027], [9, 2027]]
+
+            async def get_data(*args, **kwargs):
+                return [{'fraction': '240 l papir/pap - metal/plast', 'day': 'Mandag', 'weeks': weeks}]
+            monkeypatch.setattr(gc._api, "get_garbage_data", get_data)
+
+            pickups = await gc.get_pickup_data('906426')
+            assert pickups['next_pickup'].date == dt.date(2027, 1, 18)
