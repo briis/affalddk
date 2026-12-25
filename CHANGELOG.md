@@ -1,5 +1,13 @@
 # Changelog for Affaldshåndtering DK Home Assistant Integration
 
+## Version 3.7.1
+
+**Date**: `2026-12-25`
+
+### Fixed
+* Fixed Herning failing with `Failed to convert date` around New Year in years with 53 ISO weeks ([#495](https://github.com/briis/affalddk/issues/495)). The even/odd week lookup only scanned 14 days ahead, but when a year has 53 weeks both week 53 and week 1 are odd, so the next even pickup can be three weeks away — the dates are now found by stepping a week at a time until the ISO week has the right parity
+* Fixed a failed update leaving the integration empty for the rest of the day: the date guard was set before the pickup data was parsed, so a parse error made every later update the same day skip the fetch
+
 ## Version 3.7.0
 
 **Date**: `2026-12-14`

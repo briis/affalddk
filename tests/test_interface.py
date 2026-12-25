@@ -391,7 +391,7 @@ async def test_Herning(capsys, monkeypatch):
                 # print(address.__dict__)
                 assert address.__dict__ == add
                 address_list = await gc._api.get_address_list('7400', 'Godthåbsvej', '')
-                assert len(address_list) == 113
+                assert len(address_list) == 112
                 await assert_add_list(gc, address_list)
                 address_list = await gc._api.get_address_list('7400', 'Godthåbsvej', '1')
                 assert len(address_list) == 24

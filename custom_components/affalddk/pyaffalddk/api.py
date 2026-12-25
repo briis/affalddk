@@ -200,147 +200,155 @@ class GarbageCollection:
             self.today = dt.date.today()
             self.last_fetch = str(dt.datetime.now())
 
-            if self._api_type == 'odense':
-                try:
-                    ics = IcsCalendarStream.calendar_from_ics(garbage_data)
-                    for event in ics.timeline:
-                        _garbage_types = split_ical_garbage_types(event.summary)
-                        for garbage_type in _garbage_types:
-                            _pickup_date = event.start_datetime.date()
+            try:
+                if self._api_type == 'odense':
+                    try:
+                        ics = IcsCalendarStream.calendar_from_ics(garbage_data)
+                        for event in ics.timeline:
+                            _garbage_types = split_ical_garbage_types(event.summary)
+                            for garbage_type in _garbage_types:
+                                _pickup_date = event.start_datetime.date()
+                                self.update_pickup_event(garbage_type, address_id, _pickup_date)
+                    except CalendarParseError as err:
+                        _LOGGER.error("Error parsing iCal data: %s", err)
+
+                elif self._api_type == "aarhus":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for row in garbage_data:
+                        _pickup_date = iso_string_to_date(row["date"])
+                        for garbage_type in row["fractions"]:
                             self.update_pickup_event(garbage_type, address_id, _pickup_date)
-                except CalendarParseError as err:
-                    _LOGGER.error("Error parsing iCal data: %s", err)
 
-            elif self._api_type == "aarhus":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for row in garbage_data:
-                    _pickup_date = iso_string_to_date(row["date"])
-                    for garbage_type in row["fractions"]:
-                        self.update_pickup_event(garbage_type, address_id, _pickup_date)
+                elif self._api_type == "affaldkk":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for row in garbage_data:
+                        _pickup_date = iso_string_to_date(row["date"])
+                        self.update_pickup_event(row['fraction'], address_id, _pickup_date)
 
-            elif self._api_type == "affaldkk":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for row in garbage_data:
-                    _pickup_date = iso_string_to_date(row["date"])
-                    self.update_pickup_event(row['fraction'], address_id, _pickup_date)
+                elif self._api_type == "nemaffald":
+                    # deprecated Kbh api
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    try:
+                        ics = IcsCalendarStream.calendar_from_ics(garbage_data)
+                        for event in ics.timeline:
+                            _garbage_types = split_ical_garbage_types(event.summary)
+                            for garbage_type in _garbage_types:
+                                _pickup_date = (event.start_datetime + self.utc_offset).date()
+                                self.update_pickup_event(garbage_type, address_id, _pickup_date)
+                    except CalendarParseError as err:
+                        _LOGGER.error("Error parsing iCal data: %s", err)
 
-            elif self._api_type == "nemaffald":
-                # deprecated Kbh api
-                garbage_data = await self._api.get_garbage_data(address_id)
-                try:
-                    ics = IcsCalendarStream.calendar_from_ics(garbage_data)
-                    for event in ics.timeline:
-                        _garbage_types = split_ical_garbage_types(event.summary)
-                        for garbage_type in _garbage_types:
-                            _pickup_date = (event.start_datetime + self.utc_offset).date()
-                            self.update_pickup_event(garbage_type, address_id, _pickup_date)
-                except CalendarParseError as err:
-                    _LOGGER.error("Error parsing iCal data: %s", err)
+                elif self._api_type == "perfectwaste":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for row in garbage_data:
+                        _pickup_date = iso_string_to_date(row["date"])
+                        for item in row["fractions"]:
+                            garbage_type = item['fractionName']
+                            self.update_pickup_event(garbage_type, address_id, _pickup_date, item.get('containerCount'))
 
-            elif self._api_type == "perfectwaste":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for row in garbage_data:
-                    _pickup_date = iso_string_to_date(row["date"])
-                    for item in row["fractions"]:
-                        garbage_type = item['fractionName']
-                        self.update_pickup_event(garbage_type, address_id, _pickup_date, item.get('containerCount'))
+                elif self._api_type == "renoweb":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        if item['nextpickupdatetimestamp']:
+                            _pickup_date = dt.datetime.fromtimestamp(int(item["nextpickupdatetimestamp"])).date()
+                            self.update_pickup_event(item['name'], address_id, _pickup_date)
 
-            elif self._api_type == "renoweb":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    if item['nextpickupdatetimestamp']:
-                        _pickup_date = dt.datetime.fromtimestamp(int(item["nextpickupdatetimestamp"])).date()
-                        self.update_pickup_event(item['name'], address_id, _pickup_date)
+                elif self._api_type == "vestfor":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        _pickup_date = iso_string_to_date(item['start'])
+                        self.update_pickup_event(item['title'], address_id, _pickup_date)
 
-            elif self._api_type == "vestfor":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    _pickup_date = iso_string_to_date(item['start'])
-                    self.update_pickup_event(item['title'], address_id, _pickup_date)
+                elif self._api_type == "affaldonline":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        _pickup_date = iso_string_to_date(item['date'])
+                        for garbage_type in item['collections']:
+                            for container_description in set([cont['description'] for cont in garbage_type['containers']]):
+                                self.update_pickup_event(container_description, address_id, _pickup_date)
 
-            elif self._api_type == "affaldonline":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    _pickup_date = iso_string_to_date(item['date'])
-                    for garbage_type in item['collections']:
-                        for container_description in set([cont['description'] for cont in garbage_type['containers']]):
-                            self.update_pickup_event(container_description, address_id, _pickup_date)
+                elif self._api_type == "openexp":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data['collections']:
+                        dt_list = [iso_string_to_date(d) for d in item['dates']]
+                        if dt_list:
+                            for _pickup_date in sorted([d for d in dt_list if d >= self.today])[:2]:
+                                fraction_name = item['fraction']['name']
+                                self.update_pickup_event(fraction_name, address_id, _pickup_date)
 
-            elif self._api_type == "openexp":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data['collections']:
-                    dt_list = [iso_string_to_date(d) for d in item['dates']]
-                    if dt_list:
-                        for _pickup_date in sorted([d for d in dt_list if d >= self.today])[:2]:
-                            fraction_name = item['fraction']['name']
-                            self.update_pickup_event(fraction_name, address_id, _pickup_date)
+                elif self._api_type == "openexplive":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        fraction_name = item['fraction']['name']
+                        dt_list = [iso_string_to_date(d['date']) for d in item['upcoming_dates']]
+                        if dt_list:
+                            for _pickup_date in sorted([d for d in dt_list if d >= self.today])[:2]:
+                                self.update_pickup_event(fraction_name, address_id, _pickup_date)
 
-            elif self._api_type == "openexplive":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    fraction_name = item['fraction']['name']
-                    dt_list = [iso_string_to_date(d['date']) for d in item['upcoming_dates']]
-                    if dt_list:
-                        for _pickup_date in sorted([d for d in dt_list if d >= self.today])[:2]:
-                            self.update_pickup_event(fraction_name, address_id, _pickup_date)
-
-            elif self._api_type == "provas":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    _pickup_date = iso_string_to_date(item['date'])
-                    fraction_name = item['container']['waste_fraction']['name']
-                    self.update_pickup_event(fraction_name, address_id, _pickup_date)
-
-            elif self._api_type == "renodjurs":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    _pickup_date = iso_string_to_date(item['Næste tømningsdag'], dayfirst=True)
-                    fraction_name = item['Ordning']
-                    self.update_pickup_event(fraction_name, address_id, _pickup_date)
-
-            elif self._api_type == "renosyd":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    _pickup_date = iso_string_to_date(item['dato'])
-                    fraction_name = ' '.join(sorted(item['fraktioner']))
-                    self.update_pickup_event(fraction_name, address_id, _pickup_date)
-
-            elif self._api_type == "wastewatch":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    _pickup_date = iso_string_to_date(item["dato"])
-                    self.update_pickup_event(item["container"], address_id, _pickup_date)
-
-            elif self._api_type == "herning":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    for [w, y] in item['weeks']:
-                        _pickup_date = weekday_week_to_date(item['day'], w, year=y)
-                        if not _pickup_date:
-                            raise RuntimeWarning(f'Failed to convert date for Herning, "{item}"')
-                        self.update_pickup_event(item['fraction'], address_id, _pickup_date)
-            elif self._api_type == "ikastbrande":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    if item['Tømningsdag']:
-                        _pickup_date = item['Tømningsdag']
-                        fraction_name = item['Materiel']
+                elif self._api_type == "provas":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        _pickup_date = iso_string_to_date(item['date'])
+                        fraction_name = item['container']['waste_fraction']['name']
                         self.update_pickup_event(fraction_name, address_id, _pickup_date)
-            elif self._api_type in ("affaldonlineweb", "affaldonlinepdf"):
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    if item['Tømningsdag']:
-                        _pickup_date = item['Tømningsdag']
-                        fraction_name = item['Materiel']
+
+                elif self._api_type == "renodjurs":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        _pickup_date = iso_string_to_date(item['Næste tømningsdag'], dayfirst=True)
+                        fraction_name = item['Ordning']
                         self.update_pickup_event(fraction_name, address_id, _pickup_date)
-            elif self._api_type == "kolding":
-                garbage_data = await self._api.get_garbage_data(address_id)
-                for item in garbage_data:
-                    dt_list = [iso_string_to_date(str(d['collectDate'])) for d in item['collectCalendar']]
-                    if dt_list:
-                        fraction_name = item['containerType']['fraction']['description']
-                        for _pickup_date in sorted([d for d in dt_list if d >= self.today])[:2]:
+
+                elif self._api_type == "renosyd":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        _pickup_date = iso_string_to_date(item['dato'])
+                        fraction_name = ' '.join(sorted(item['fraktioner']))
+                        self.update_pickup_event(fraction_name, address_id, _pickup_date)
+
+                elif self._api_type == "wastewatch":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        _pickup_date = iso_string_to_date(item["dato"])
+                        self.update_pickup_event(item["container"], address_id, _pickup_date)
+
+                elif self._api_type == "herning":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        for [w, y] in item['weeks']:
+                            _pickup_date = weekday_week_to_date(item['day'], w, year=y)
+                            if not _pickup_date:
+                                raise RuntimeWarning(f'Failed to convert date for Herning, "{item}"')
+                            self.update_pickup_event(item['fraction'], address_id, _pickup_date)
+                elif self._api_type == "ikastbrande":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        if item['Tømningsdag']:
+                            _pickup_date = item['Tømningsdag']
+                            fraction_name = item['Materiel']
                             self.update_pickup_event(fraction_name, address_id, _pickup_date)
+                elif self._api_type in ("affaldonlineweb", "affaldonlinepdf"):
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        if item['Tømningsdag']:
+                            _pickup_date = item['Tømningsdag']
+                            fraction_name = item['Materiel']
+                            self.update_pickup_event(fraction_name, address_id, _pickup_date)
+                elif self._api_type == "kolding":
+                    garbage_data = await self._api.get_garbage_data(address_id)
+                    for item in garbage_data:
+                        dt_list = [iso_string_to_date(str(d['collectDate'])) for d in item['collectCalendar']]
+                        if dt_list:
+                            fraction_name = item['containerType']['fraction']['description']
+                            for _pickup_date in sorted([d for d in dt_list if d >= self.today])[:2]:
+                                self.update_pickup_event(fraction_name, address_id, _pickup_date)
+            except Exception:
+                # Leave the state untouched so the next call refetches instead of
+                # returning the half parsed result for the rest of the day.
+                self.today = None
+                self.pickup_events = {}
+                self.next_events = {}
+                raise
 
         self.set_next_event(dynamic_next_icon)
         return self.pickup_events
@@ -374,12 +382,15 @@ def weekday_week_to_date(weekday_name, week_number, year=None):
 
         if week_number < 0:
             remain = 0 if week_number == -2 else 1
-            for i in range(0, 14):  # Look up to 2 weeks ahead
-                candidate = today + dt.timedelta(days=i)
-                if candidate.weekday() == weekday_num:
-                    week_number = candidate.isocalendar()[1]
-                    if week_number % 2 == remain:
-                        return candidate
+            # Jump to the first matching weekday, then step a week at a time until
+            # the ISO week has the wanted parity. A year with 53 ISO weeks puts two
+            # odd weeks in a row (53 and 1), so the next even week can be 3 weeks
+            # away - e.g. week 52 of 2026 to week 2 of 2027.
+            candidate = today + dt.timedelta(days=(weekday_num - today.weekday()) % 7)
+            for _ in range(0, 4):
+                if candidate.isocalendar()[1] % 2 == remain:
+                    return candidate
+                candidate += dt.timedelta(days=7)
         else:
             return dt.date.fromisocalendar(year, week_number, iso_weekday)
 

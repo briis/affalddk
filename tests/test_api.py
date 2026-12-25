@@ -250,3 +250,77 @@ def test_weekday_conversion(capsys):
         date = api.weekday_week_to_date('Onsdag', -2)
         assert date == dt.date(2025, 6, 25)
 
+
+@freeze_time("2026-12-22 10:00:00")
+def test_weekday_conversion_53_week_year(capsys):
+    """Week 53 makes weeks 53 and 1 of the next year both odd (issue #495)."""
+    with capsys.disabled():
+        # 2026-12-22 is a Tuesday in week 52, the last even week of 2026
+        assert api.weekday_week_to_date('Mandag', -2) == dt.date(2027, 1, 11)
+        assert api.weekday_week_to_date('Mandag', -1) == dt.date(2026, 12, 28)
+
+@freeze_time("2026-12-21 10:00:00")
+def test_weekday_conversion_53_week_year_pickup_day(capsys):
+    """On the pickup day itself the even week must win (issue #495)."""
+    with capsys.disabled():
+        # 2026-12-21 is a Monday in week 52
+        assert api.weekday_week_to_date('Mandag', -2) == dt.date(2026, 12, 21)
+        assert api.weekday_week_to_date('Mandag', -1) == dt.date(2026, 12, 28)
+
+@freeze_time("2026-12-28 10:00:00")
+def test_weekday_conversion_week_53(capsys):
+    """Week 53 itself is odd, so the next even week is week 2 (issue #495)."""
+    with capsys.disabled():
+        assert api.weekday_week_to_date('Mandag', -1) == dt.date(2026, 12, 28)
+        assert api.weekday_week_to_date('Mandag', -2) == dt.date(2027, 1, 11)
+
+
+HERNING_NEW_YEAR_DATA = [
+    {'fraction': '240 l papir/pap - metal/plast', 'day': 'Mandag', 'weeks': [[53, 2026], [3, 2027], [6, 2027]]},
+    {'fraction': '240 l mad/restaffald', 'day': 'Mandag', 'weeks': [[-2, 2026]]},
+]
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-12-22 10:00:00")
+async def test_herning_53_week_year(capsys, monkeypatch):
+    """Herning address 906426 kept failing from 22-12-2026, week 52 (issue #495)."""
+    with capsys.disabled():
+        async with ClientSession() as session:
+            gc = GarbageCollection('Herning', session=session, fail=True)
+
+            async def get_data(*args, **kwargs):
+                return HERNING_NEW_YEAR_DATA
+            monkeypatch.setattr(gc._api, "get_garbage_data", get_data)
+
+            pickups = await gc.get_pickup_data('906426')
+            # paper/plastic keeps the weeks it was given, week 53 is next
+            assert pickups['next_pickup'].date == dt.date(2026, 12, 28)
+            # the even week bin skips weeks 53 and 1
+            assert pickups['restaffaldmadaffald'].date == dt.date(2027, 1, 11)
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-12-22 10:00:00")
+async def test_herning_retry_same_day(capsys, monkeypatch):
+    """A failed update must not block the next try the same day (issue #495)."""
+    with capsys.disabled():
+        calls = []
+
+        async def get_data(*args, **kwargs):
+            calls.append(1)
+            if len(calls) == 1:
+                raise RuntimeWarning('backend down')
+            return HERNING_NEW_YEAR_DATA
+
+        async with ClientSession() as session:
+            gc = GarbageCollection('Herning', session=session, fail=True)
+            monkeypatch.setattr(gc._api, "get_garbage_data", get_data)
+
+            with pytest.raises(RuntimeWarning):
+                await gc.get_pickup_data('906426')
+            assert gc.today is None
+
+            pickups = await gc.get_pickup_data('906426')
+            assert len(calls) == 2
+            assert pickups['next_pickup'].date == dt.date(2026, 12, 28)
