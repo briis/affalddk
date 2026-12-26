@@ -328,6 +328,36 @@ async def test_herning_retry_same_day(capsys, monkeypatch):
 
 @pytest.mark.asyncio
 @freeze_time("2026-12-22 10:00:00")
+async def test_herning_retry_after_partial_parse(capsys, monkeypatch):
+    """A row that fails after earlier rows were parsed must be rolled back too."""
+    with capsys.disabled():
+        calls = []
+
+        async def get_data(*args, **kwargs):
+            calls.append(1)
+            if len(calls) == 1:
+                # the first row parses, the second one has an unknown weekday
+                return HERNING_NEW_YEAR_DATA + [{'fraction': '240 l mad/restaffald', 'day': 'Ferie', 'weeks': [[3, 2027]]}]
+            return HERNING_NEW_YEAR_DATA
+
+        async with ClientSession() as session:
+            gc = GarbageCollection('Herning', session=session, fail=True)
+            monkeypatch.setattr(gc._api, "get_garbage_data", get_data)
+
+            with pytest.raises(RuntimeWarning):
+                await gc.get_pickup_data('906426')
+            assert gc.today is None
+            assert gc.pickup_events == {}
+            assert gc.next_events == {}
+
+            pickups = await gc.get_pickup_data('906426')
+            assert len(calls) == 2
+            assert pickups['next_pickup'].date == dt.date(2026, 12, 28)
+            assert pickups['restaffaldmadaffald'].date == dt.date(2027, 1, 11)
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-12-22 10:00:00")
 async def test_herning_week_numbers_year(capsys):
     """ISO week numbers must be paired with the ISO year, not the calendar year."""
     with capsys.disabled():
