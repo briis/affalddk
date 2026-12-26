@@ -67,8 +67,16 @@ class AffaldDKAPIBase:
         self.address_list = {}
         if self.session is None:
             self.session = aiohttp.ClientSession()
-        self.today = dt.date.today()
-        self.year = self.today.year
+
+    @property
+    def today(self) -> dt.date:
+        """Today - the provider outlives the day it was created, so do not cache it."""
+        return dt.date.today()
+
+    @property
+    def year(self) -> int:
+        """Current year, see today."""
+        return self.today.year
 
     async def get_address(self, address_name):
         if address_name in self.address_list:
@@ -654,12 +662,15 @@ class AffaldWebAPI(AffaldDKAPIBase):
     def get_weeks(self, rest):
         weeks = []
         if 'Ugenumre:' in rest:
-            this_week = self.today.isocalendar()[1]
+            # Week numbers are ISO weeks, so the year to pair with them is the ISO
+            # year, not the calendar year - they differ around New Year (week 1 of
+            # 2026 starts 29-12-2025 and week 53 of 2026 ends 03-01-2027).
+            iso_year, this_week = self.today.isocalendar()[:2]
             for w in rest.split('Ugenumre:')[1].split(','):
                 if int(w) < this_week:
-                    weeks.append([int(w), self.year + 1])
+                    weeks.append([int(w), iso_year + 1])
                 else:
-                    weeks.append([int(w), self.year])
+                    weeks.append([int(w), iso_year])
         elif 'ulige' in rest.lower():
             weeks.append([-1, self.year])
         else:
