@@ -3,7 +3,8 @@ import pytest
 from freezegun import freeze_time
 from aiohttp import ClientSession
 from custom_components.affalddk.pyaffalddk.api import GarbageCollection
-from custom_components.affalddk.pyaffalddk.interface import AffaldDKAPIBase, AffaldOnlinePdfAPI, AffaldOnlineWeb, IkastBrandeAPI, InfovisionAPI, split_housenumber
+from custom_components.affalddk.pyaffalddk.interface import AffaldDKAPIBase, AffaldOnlinePdfAPI, AffaldOnlineWeb, AffaldDKNoConnection, IkastBrandeAPI, InfovisionAPI, RenowebPdfAPI, split_housenumber
+from custom_components.affalddk.pyaffalddk.renoweb_pdf import parse_renoweb_pdf
 from pathlib import Path
 import pickle
 import json
@@ -851,3 +852,91 @@ async def test_retry_keeps_caller_session(capsys):
         assert session.calls == 2            # first attempt timed out, second succeeded
         assert session.closed is False       # caller's session left open
         assert api.session is session
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-05-20")
+@pytest.mark.parametrize("name, address, address_id, fixture, expected", [
+    ('Hedensted', ('8723', 'Skolegade', '1'), '17658', 'hedensted_skolegade_2026.pdf',
+     {'genbrug', 'restaffaldmadaffald', 'storskrald', 'next_pickup'}),
+    ('Ringsted', ('4100', 'Sct Bendtsgade', '1'), '25833', 'ringsted_raadhus_2026.pdf',
+     {'plastmadkarton', 'restaffald', 'madaffald', 'pappapir', 'metalglas', 'next_pickup'}),
+])
+async def test_RenowebPdf(capsys, monkeypatch, name, address, address_id, fixture, expected):
+    with capsys.disabled():
+        async with ClientSession(trust_env=True) as session:
+            gc = GarbageCollection(name, session=session, fail=True)
+            address_list = await gc.get_address_list(*address)
+            assert address_id in [gc._api.address_list[a]['id'] for a in address_list]
+            await assert_add_list(gc, address_list)
+
+            async def get_pdf_calendar(address_id, year):
+                return parse_renoweb_pdf((datadir/fixture).read_bytes(), year) if year == 2026 else {}
+            monkeypatch.setattr(gc._api, "get_pdf_calendar", get_pdf_calendar)
+
+            pickups = await gc.get_pickup_data(address_id)
+            assert set(pickups) == expected
+            update_and_compare(f'{name}_renowebpdf', pickups, UPDATE)
+
+
+class FakePdfSession:
+    """Answers the GETs with the given bodies, and then keeps repeating the last."""
+    def __init__(self, *bodies):
+        self.bodies = list(bodies)
+        self.status = 200
+
+    def get(self, url, params=None, timeout=None):
+        self.url, self.params = url, params
+        return self
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+    async def read(self):
+        return self.bodies.pop(0) if len(self.bodies) > 1 else self.bodies[0]
+
+
+@pytest.mark.asyncio
+@freeze_time("2026-05-20")
+async def test_renoweb_pdf_download(monkeypatch):
+    async def no_sleep(delay):
+        pass
+    monkeypatch.setattr(asyncio, 'sleep', no_sleep)
+    busy = b'%PDF-1.4'  # a "Teknisk fejl" PDF has no calendar in it
+    session = FakePdfSession(busy, busy, (datadir/'hedensted_skolegade_2026.pdf').read_bytes())
+    api = RenowebPdfAPI('hedensted', session=session)
+    assert len(await api.get_pdf_calendar('17658', 2026)) == 26  # dates
+    assert session.url == 'https://hedensted.renoweb.dk/Legacy/upload/calenderOut.aspx'
+    assert session.params == {'adrid': '17658', 'year': '2026'}
+
+    # An error must not end up as an empty calendar in the cache
+    for error in (b'<!DOCTYPE html>', busy):
+        api = RenowebPdfAPI('hedensted', session=FakePdfSession(error))
+        with pytest.raises(AffaldDKNoConnection):
+            await api.get_garbage_data('0000')
+        assert api.pdf_cache == {}
+
+
+@pytest.mark.asyncio
+async def test_renoweb_pdf_address_search(monkeypatch):
+    api = RenowebPdfAPI('hedensted', session=object())
+    searches = []
+
+    async def post(url, para=None):
+        searches.append(para['searchterm'])
+        items = [{'value': '24192', 'label': 'Vestergade 5 D, 8723 Løsning (Ejd.nr. 1, BFE.nr. 2)'},
+                 {'value': '1', 'label': 'Vestergade 5 D, 7171 Uldum (Ejd.nr. 1, BFE.nr. 2)'}]
+        if 'Findes' in para['searchterm'] or para['searchterm'] == 'Kirkevej 5 D, 8723':
+            items = [{'value': '0000', 'label': 'Ingen adresser fundet!'}]
+        return {'d': json.dumps({'list': items})}
+    monkeypatch.setattr(api, 'async_post_request', post)
+
+    assert await api.get_address_list('8723', 'Vestergade', '5d') == ['Vestergade 5 D']
+    assert await api.get_address('Vestergade 5 D') == ('24192', 'Vestergade 5 D')
+    assert await api.get_address_list('8723', 'Findes ikke', '1') == []
+    assert await api.get_address_list('8723', 'Kirkevej', '5D') == ['Vestergade 5 D']
+    assert searches == ['Vestergade 5 d, 8723', 'Findes ikke 1, 8723', 'Findes ikke 1',
+                        'Kirkevej 5 D, 8723', 'Kirkevej 5 D']

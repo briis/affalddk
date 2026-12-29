@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from .affaldonline_pdf import parse_affaldonline_pdf
 from .const import AV_ADRESSER, AV_ADRESSER_SOEG, AV_TOKEN, GH_API, DANISH_MONTHS
+from .renoweb_pdf import parse_renoweb_pdf
 MAX_RETRIES = 5
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
 
@@ -771,16 +772,35 @@ class AffaldOnlineWeb(AffaldDKAPIBase):
         return min(candidates) if candidates else None
 
 
-class AffaldOnlinePdfAPI(AffaldOnlineWeb):
-    # Affald online web calendar, where the only data source is a PDF per year.
-    # The PDF is made for print and rarely changes, so each parsed year is cached
-    # and only fetched again after PDF_REFRESH (the server sends no ETag/Last-Modified).
+class PdfCalendarMixin:
+    """Garbage data for the providers whose only data source is a PDF per year.
+
+    The PDF is made for print and rarely changes, so each parsed year is cached
+    and only fetched again after PDF_REFRESH (the servers send no ETag/Last-Modified).
+    Providers implement get_pdf_calendar(address_id, year) -> {date: {fraction}}.
+    """
     PDF_REFRESH = dt.timedelta(days=7)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.pdf_cache = {}  # (address_id, year) -> (fetch date, {date: {fraction}})
 
+    async def get_garbage_data(self, address_id):
+        today = dt.date.today()
+        results = []
+        for year in [today.year, today.year + 1]:
+            fetched, calendar = self.pdf_cache.get((address_id, year), (None, None))
+            if fetched is None or today - fetched >= self.PDF_REFRESH:
+                calendar = await self.get_pdf_calendar(address_id, year)
+                self.pdf_cache[(address_id, year)] = (today, calendar)
+            for date, fractions in calendar.items():
+                for fraction in fractions:
+                    results.append({'Materiel': fraction, 'Tømningsdag': date})
+        return results
+
+
+class AffaldOnlinePdfAPI(PdfCalendarMixin, AffaldOnlineWeb):
+    # Affald online web calendar, where the only data source is a PDF per year.
     async def get_pdf_calendar(self, address_id, year):
         url = self.url_base + '/showInfo.php'
         data = await self.async_postform_request(url, para={'values': address_id}, as_json=False)
@@ -804,18 +824,55 @@ class AffaldOnlinePdfAPI(AffaldOnlineWeb):
                           address_id, year, len(pdf))
         return calendar
 
-    async def get_garbage_data(self, address_id):
-        today = dt.date.today()
-        results = []
-        for year in [today.year, today.year + 1]:
-            fetched, calendar = self.pdf_cache.get((address_id, year), (None, None))
-            if fetched is None or today - fetched >= self.PDF_REFRESH:
-                calendar = await self.get_pdf_calendar(address_id, year)
-                self.pdf_cache[(address_id, year)] = (today, calendar)
-            for date, fractions in calendar.items():
-                for fraction in fractions:
-                    results.append({'Materiel': fraction, 'Tømningsdag': date})
-        return results
+
+class RenowebPdfAPI(PdfCalendarMixin, AffaldDKAPIBase):
+    # RenoWeb municipalities that are closed in the servicesgh API (see
+    # RenowebghAPI), but still publish the calendar PDF without MitID.
+    # municipality_id is the renoweb.dk subdomain.
+    PDF_ATTEMPTS = 4
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.url_base = f"https://{self.municipality_id}.renoweb.dk/Legacy"
+
+    async def search_address(self, searchterm):
+        url = self.url_base + '/JService.asmx/Adresse_SearchByString'
+        data = await self.async_post_request(url, para={'searchterm': searchterm, 'addresswithmateriel': 0})
+        # "Ingen adresser fundet!" is returned as an address with the id 0000
+        return [item for item in json.loads(data['d']).get('list') or [] if item['value'] != '0000']
+
+    async def get_address_list(self, zipcode, street, house_number):
+        # The search needs a house number, with a space before the letter ("5 D")
+        house_number = re.sub(r'^(\d+)\s*([a-zA-Z])', r'\1 \2', house_number or '')
+        address = f'{street} {house_number}'.strip()
+        self.address_list = {}
+        # At most 20 addresses are returned, so let the server filter on zipcode.
+        # That finds nothing at all for some streets, which do work without it.
+        items = await self.search_address(f'{address}, {zipcode}') or await self.search_address(address)
+        for item in items:
+            if f', {zipcode} ' in item['label']:
+                self.update_address_list(item, 'label', 'value')
+        return list(self.address_list.keys())
+
+    async def get_pdf_calendar(self, address_id, year):
+        url = self.url_base + '/upload/calenderOut.aspx'
+        params = {'adrid': address_id, 'year': str(year)}
+        # Errors have status 200: an HTML page for an unknown address, and a PDF
+        # saying "Teknisk fejl" when the server is busy, e.g. with another
+        # request from us. Never return those as an empty calendar, as that
+        # would be cached for PDF_REFRESH.
+        for attempt in range(self.PDF_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(attempt)
+            async with self.session.get(url, params=params, timeout=REQUEST_TIMEOUT) as response:
+                pdf = await response.read()
+            if response.status != 200 or not pdf.startswith(b'%PDF'):
+                break
+            calendar = parse_renoweb_pdf(pdf, year)
+            if calendar is not None:
+                return calendar
+        raise AffaldDKNoConnection(
+            f"No RenoWeb calendar PDF for {address_id} {year} (status {response.status}, {len(pdf)} bytes)")
 
 
 class IkastBrandeAPI(AffaldDKAPIBase):

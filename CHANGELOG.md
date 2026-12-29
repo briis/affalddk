@@ -1,5 +1,11 @@
 # Changelog for Affaldshåndtering DK Home Assistant Integration
 
+## Unreleased
+
+### Added
+* Added support for Hedensted and Ringsted, which were removed in 2.4.2 when their data moved behind MitID. Pickups are read from the RenoWeb PDF calendar, which is available without login
+* Added Ringsted's spellings `Plast & Maddrikkekartoner` and `Papir/Pap/Plast & Maddrikkekartoner` to `supported_items.json`, as the existing fractions `Plast & Madkarton` and `Pap, Papir & Plast`
+
 ## Version 3.7.1
 
 **Date**: `2026-12-25`
