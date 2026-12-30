@@ -929,5 +929,13 @@
     "pappapir": "400L papir, pap",
     "metalglas": "240L metal, glas gl.",
     "next_pickup": "Restaffald"
+  },
+  "bornholm_498": {
+    "restaffald": "Kassetteløsning - sæk til rest",
+    "plastmadkarton": "Kassetteløsning - sæk til plast/MDK",
+    "madaffald": "Kassetteløsning - mad",
+    "pappapir": "Kassetteløsning - papir/pap",
+    "metalglas": "Kassetteløsning - glas/metal",
+    "next_pickup": "Plast & Madkarton | Restaffald"
   }
 }

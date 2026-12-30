@@ -143,11 +143,11 @@ NAME_LIST = {
 
 
 STRIPS = [
-        'med 14-dages tømning ved helårshuse', '– tømmes hver 2. uge', 'tømning af', 'sæk',
+        'med 14-dages tømning ved helårshuse', '– tømmes hver 2. uge', 'tømning af',
         'rækkehuse', 'sommerhustømning', 'ved sommerhuse', 'henteordning', 'beholder til', '1-rums',
         'egenløsning', 'en-familie', 'enfamiliehus', 'm. sommertømning', "fælles",
         '-skel 0-2 meter', 'afstand over 5 meter', 'Jern/Elektronik/Hårde hvidevarer', ' ?', '**',
-        'med sæson',  # Varde: "skraldespand med sæson tømning ved sommerhuse"
+        'med sæson',
 ]
 RE_WORDS = [
     r'(med )?14(\.)?[\s-]?(?:dags|dage|dages|dg)(\.)?',  # diffenrent ways of 14. dags
@@ -159,6 +159,7 @@ RE_WORDS = [
     r'stand(?: p| e)?', 'andel', 'skel', 'skelordning', 'hver', 'nord', 'syd', 'øst', 'vest', r'sommer(hus)?( \d{2}\+?)?', 'vinter',
     r'distrikt (?:[A-Za-z]|\d+)', 'rute [0-9]', 's[0-9]{1,2}', 'd[0-9]', r'/\d{2}',
     r'(?:plast|gen|dag)-standplads 2-20 meter',
+    r'sæk( til)?',  # "sæk" and "sæk til" (not "sække")
     ]
 
 RE_RAW = [
