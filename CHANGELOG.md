@@ -1,8 +1,12 @@
 # Changelog for Affaldshåndtering DK Home Assistant Integration
 
-## Version 3.7.2
+## Version 3.8.0
 
 **Date**: `2026-12-30`
+
+### Added
+* Added support for Hedensted and Ringsted, which were removed in 2.4.2 when their data moved behind MitID. Pickups are read from the RenoWeb PDF calendar, which is available without login
+* Added Ringsted's spellings `Plast & Maddrikkekartoner` and `Papir/Pap/Plast & Maddrikkekartoner` to `supported_items.json`, as the existing fractions `Plast & Madkarton` and `Pap, Papir & Plast`
 
 ### Fixed
 * Fixed Bornholm reporting its fractions as unknown garbage types ([#498](https://github.com/briis/affalddk/issues/498)). Bornholm now names the containers `Kassetteløsning - sæk til …`, and that prefix was not stripped off the fraction name, so `Kassetteløsning - sæk til rest` and `Kassetteløsning - sæk til plast/MDK` did not match any known fraction

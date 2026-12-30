@@ -4,12 +4,15 @@ NON_SUPPORTED_ITEMS = [
     'Beholderudbringning',
     'Bestil afhentning',
     'Bestillerordning',
+    'Farligt affald (kræver tilmelding)',
     'Farligt affald (skal bestilles)',
     'Farligt affald - tilmeld',
+    'Haveaffald (kræver tilmelding)',
     'Haveaffald (skal bestilles)',
     'Henteordning for grene',
     'Ingen tømningsdato fundet!',
     'Skal tilmeldes',
+    'Storskrald (kræver tilmelding)',
     'Storskrald (skal bestilles)',
     'Trærødder og stammer'
 ]
@@ -125,6 +128,7 @@ SUPPORTED_ITEMS = {
         "Papir & Pap / Plast & MDK",
         "Plast & MD-Karton / PP",
         "Papir/Pap/Plast/Mad-drikkekarton",
+        "Papir/Pap/Plast & Maddrikkekartoner",
     ],
     "papirplast": [
         "Papir/plast",
@@ -153,6 +157,7 @@ SUPPORTED_ITEMS = {
     "plastmadkarton": [
         "Plast/MDK",
         "Plast & mad- og drikkekartoner",
+        "Plast & Maddrikkekartoner",
         "Plast/ Mad- og drikkekartoner",
         "Plast og MDK",
         "Genbrug - blåt låg",
