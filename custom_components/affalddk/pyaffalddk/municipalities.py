@@ -134,6 +134,7 @@ MUNICIPALITIES_LIST = {
     "Guldborgsund": ["perfectwaste"],
     "Haderslev": ['provas'],
     "Halsnæs": ["perfectwaste"],
+    "Hedensted": ["renowebpdf", "hedensted"],
     "Helsingør": ["perfectwaste"],
     "Herlev": ["vestfor"],
     "Herning": ["herning"],
@@ -171,6 +172,7 @@ MUNICIPALITIES_LIST = {
     "Randers": ["renoweb"],  # also openexplive 4UGdDU2dhdDFqTHZsV0NQSQ==
     "Rebild": ["affaldonline", "Y2IzZGRjOGMtOTAwYS00M2NlLWFjODgtZWM3NTg3ZGI0ZGIz"],
     "Ringkøbing-Skjern": ["perfectwaste"],
+    "Ringsted": ["renowebpdf", "ringsted"],
     "Roskilde": ["perfectwaste"],
     "Rudersdal": ["perfectwaste"],
     "Rødovre": ["renoweb"],
