@@ -1,5 +1,12 @@
 # Changelog for Affaldshåndtering DK Home Assistant Integration
 
+## Version 3.7.2
+
+**Date**: `2026-12-30`
+
+### Fixed
+* Fixed Bornholm reporting its fractions as unknown garbage types ([#498](https://github.com/briis/affalddk/issues/498)). Bornholm now names the containers `Kassetteløsning - sæk til …`, and that prefix was not stripped off the fraction name, so `Kassetteløsning - sæk til rest` and `Kassetteløsning - sæk til plast/MDK` did not match any known fraction
+
 ## Version 3.7.1
 
 **Date**: `2026-12-25`
