@@ -159,6 +159,7 @@ RE_WORDS = [
     r'stand(?: p| e)?', 'andel', 'skel', 'skelordning', 'hver', 'nord', 'syd', 'øst', 'vest', r'sommer(hus)?( \d{2}\+?)?', 'vinter',
     r'distrikt (?:[A-Za-z]|\d+)', 'rute [0-9]', 's[0-9]{1,2}', 'd[0-9]', r'/\d{2}',
     r'(?:plast|gen|dag)-standplads 2-20 meter',
+    r'sæk( til)?',  # "sæk" and "sæk til" (not "sække")
     ]
 
 RE_RAW = [
@@ -168,7 +169,6 @@ RE_RAW = [
     r'(?<![\w/-])(?:25|90|140|150|190|240|360|370|400|660|770|1000)(?:ltr|liter)?\.?(?=[^a-zA-Z]|$)\b',  # remove volume parts (no space before L)
     r'^(?:90|140|190|240|370|400)\s',  # only remove "[vol] " if it is the start of the string like in Assens
     r'^\d{2,4}l(?=\s)',  # leading volume written without a space, like "600L restaffald"
-    r'sæk( til)?',  # "sæk" and "sæk til" (wording differs between municipalities)
     ]
 
 ODD_EVEN_ARRAY = ["lige", "ulige"]
