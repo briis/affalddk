@@ -143,7 +143,7 @@ NAME_LIST = {
 
 
 STRIPS = [
-        'med 14-dages tømning ved helårshuse', 'kassetteløsning - sæk til', '– tømmes hver 2. uge', 'tømning af', 'sæk',
+        'med 14-dages tømning ved helårshuse', '– tømmes hver 2. uge', 'tømning af',
         'rækkehuse', 'sommerhustømning', 'ved sommerhuse', 'henteordning', 'beholder til', '1-rums',
         'egenløsning', 'en-familie', 'enfamiliehus', 'm. sommertømning', "fælles",
         '-skel 0-2 meter', 'afstand over 5 meter', 'Jern/Elektronik/Hårde hvidevarer', ' ?', '**',
@@ -168,6 +168,7 @@ RE_RAW = [
     r'(?<![\w/-])(?:25|90|140|150|190|240|360|370|400|660|770|1000)(?:ltr|liter)?\.?(?=[^a-zA-Z]|$)\b',  # remove volume parts (no space before L)
     r'^(?:90|140|190|240|370|400)\s',  # only remove "[vol] " if it is the start of the string like in Assens
     r'^\d{2,4}l(?=\s)',  # leading volume written without a space, like "600L restaffald"
+    r'sæk( til)?',  # "sæk" and "sæk til" (wording differs between municipalities)
     ]
 
 ODD_EVEN_ARRAY = ["lige", "ulige"]
