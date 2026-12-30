@@ -791,7 +791,12 @@ class PdfCalendarMixin:
         for year in [today.year, today.year + 1]:
             fetched, calendar = self.pdf_cache.get((address_id, year), (None, None))
             if fetched is None or today - fetched >= self.PDF_REFRESH:
-                calendar = await self.get_pdf_calendar(address_id, year)
+                try:
+                    calendar = await self.get_pdf_calendar(address_id, year)
+                except (AffaldDKNoConnection, ValueError):
+                    if year == today.year:
+                        raise
+                    calendar = {}  # next year's calendar is published late in the year
                 self.pdf_cache[(address_id, year)] = (today, calendar)
             for date, fractions in calendar.items():
                 for fraction in fractions:

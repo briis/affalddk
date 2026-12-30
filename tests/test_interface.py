@@ -919,6 +919,11 @@ async def test_renoweb_pdf_download(monkeypatch):
             await api.get_garbage_data('0000')
         assert api.pdf_cache == {}
 
+    # Next year's calendar isn't published yet: keep this year's pickups
+    this_year = (datadir/'hedensted_skolegade_2026.pdf').read_bytes()
+    api = RenowebPdfAPI('hedensted', session=FakePdfSession(this_year, busy))
+    assert len(await api.get_garbage_data('17658')) == 43
+
 
 @pytest.mark.asyncio
 async def test_renoweb_pdf_address_search(monkeypatch):
