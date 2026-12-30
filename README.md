@@ -16,7 +16,7 @@ The Affaldshåndtering DK integration adds support for retreiving Garbage Collec
 
 ### INTRODUCTION
 
-As of May 2025, there is no longer support for municipalities that just use RenoWeb, as they have all implemented MitID validation, for you to see your own Garbage Pickup Data. I am sure there a good reasons for that, but unfortunately that broke most of this integration.
+As of May 2025, there is no longer support for municipalities that just use RenoWeb, as they have all implemented MitID validation, for you to see your own Garbage Pickup Data. I am sure there a good reasons for that, but unfortunately that broke most of this integration. A few municipalities still publish a RenoWeb PDF calendar without login, and those are supported again.
 As of release 2.7.3, this integration now supports the following API's:
 - Municipalities that use **AffaldOnline**
 - Municipalities that use **AffaldOnlineWeb**
@@ -27,6 +27,7 @@ As of release 2.7.3, this integration now supports the following API's:
 - Municipalities that use **Provas**
 - Municipalities that use **Renodjurs**
 - Municipalities that use **RenoSyd**
+- Municipalities that use **RenoWeb PDF calendars**
 - Municipalities that use **Vest Forbrænding**
 - Municipalities that use **WasteWatch**
 - Municipalities that have an **iCal** implementation. (Like København)
@@ -117,7 +118,7 @@ Odense has introduced reCAPTCHA, which is a technology to ensure that a real per
 
 ## MUNICIPALITIES
 
-Here is the list of currently supported Municipalities (93)
+Here is the list of currently supported Municipalities (95)
 
 - Aabenraa (Affaldsportal)
 - Aalborg (Affaldsportal)
@@ -150,6 +151,7 @@ Here is the list of currently supported Municipalities (93)
 - Guldborgsund (Perfect Waste)
 - Haderslev (Provas)
 - Halsnæs (Perfect Waste)
+- Hedensted (RenoWeb PDF)
 - Helsingør (Affaldsportal)
 - Herlev (Vestforbrænding)
 - Herning (Herning API)
@@ -187,6 +189,7 @@ Here is the list of currently supported Municipalities (93)
 - Randers (Affaldsportal)
 - Rebild (AffaldOnline)
 - Ringkøbing-Skjern (Perfect Waste)
+- Ringsted (RenoWeb PDF)
 - Roskilde (Perfect Waste)
 - Rudersdal (Perfect Waste)
 - Rødovre (Affaldsportal)
